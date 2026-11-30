@@ -39,7 +39,7 @@ const related = (await getNotes(lang)).filter((n) => n.data.project === slug);
           {d.firstCommit && <div><dt class="label">{t(lang, 'field.first')}</dt><dd class="m">{formatDate(d.firstCommit, lang)}</dd></div>}
           {d.links.length > 0 && (
             <div><dt class="label">{t(lang, 'field.links')}</dt>
-              <dd class="m">{d.links.map((k, i) => <>{i > 0 && ' · '}<a href={k.href} rel="noopener">{k.label} ↗</a></>)}</dd>
+              <dd class="m">{d.links.map((k, i) => <>{i > 0 && ' · '}<a href={k.href} target="_blank" rel="noopener">{k.label} ↗</a></>)}</dd>
             </div>
           )}
         </dl>
