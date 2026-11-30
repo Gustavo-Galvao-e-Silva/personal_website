@@ -1,5 +1,5 @@
 ---
-import { t, l, type Lang } from '../i18n';
+import { t, type Lang } from '../i18n';
 import { SITE, SOCIALS } from '../consts';
 import SaguiMini from './SaguiMini.astro';
 import TypingMonkey from './TypingMonkey.astro';
@@ -19,7 +19,6 @@ const year = new Date().getFullYear();
       <ul class="links">
         {SITE.email && <li><a href={`mailto:${SITE.email}`}>Email</a></li>}
         {SOCIALS.map((s) => <li><a href={s.href} target="_blank" rel="me noopener">{s.label}</a></li>)}
-        <li><a href={l(lang, '/rss.xml')}>RSS</a></li>
       </ul>
     </div>
   </div>
