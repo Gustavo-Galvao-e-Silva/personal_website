@@ -47,7 +47,7 @@ const STRINGS = {
     'type.note': 'Note',
     'troop.title': 'The Troop',
     'troop.lede':
-      'Every project gets a primate. This is the whole troop so far, with field data on where each one lives and who uses it.',
+      'This is the whole troop so far, with field data on where each one lives and who uses it.',
     'troop.all': 'All',
     'troop.unsighted': 'Not yet sighted',
     'field.habitat': 'Habitat',
@@ -114,7 +114,7 @@ const STRINGS = {
     'type.note': 'Nota',
     'troop.title': 'O Bando',
     'troop.lede':
-      'Cada projeto ganha um primata. Este é o bando até agora, com dados de campo sobre onde cada um vive e quem o usa.',
+      'Este é o bando até agora, com dados de campo sobre onde cada um vive e quem o usa.',
     'troop.all': 'Todos',
     'troop.unsighted': 'Ainda não avistado',
     'field.habitat': 'Habitat',
