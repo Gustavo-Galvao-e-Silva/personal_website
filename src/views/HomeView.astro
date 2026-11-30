@@ -138,12 +138,17 @@ const recent = [
   }
   .strip li { text-align: center; }
   .strip a { display: block; text-decoration: none; color: var(--tinta); }
+  /* Every tile is the same square, whatever the shape of the logo or drawing inside */
   .strip :global(.plate) {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
     padding: 0.9rem;
     border: 1px solid var(--capim);
     background: var(--papel);
     transition: transform 0.25s ease, border-color 0.25s ease;
   }
+  .strip :global(.plate-art) { width: 100%; }
   .strip a:hover :global(.plate),
   .strip a:focus-visible :global(.plate) { transform: translateY(-3px) rotate(-1deg); border-color: var(--muted); }
   .name {

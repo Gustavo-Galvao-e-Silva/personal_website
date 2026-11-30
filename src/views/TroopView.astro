@@ -99,7 +99,11 @@ const present = statuses.filter((s) => projects.some((p) => p.data.status === s)
   }
   .field-data div { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; }
   .field-data dd { margin: 0; font-family: var(--mono); font-size: 0.8rem; }
-  .unsighted .card { border-style: dashed; }
+  /* Cards in a row share one height: each card fills its grid cell, and the
+     empty "not yet sighted" slots centre their silhouette in the space */
+  .specimens > li { display: flex; flex-direction: column; }
+  .specimens .card { flex: 1; }
+  .unsighted .card { border-style: dashed; display: flex; flex-direction: column; justify-content: center; }
   .unsighted h2 { color: var(--muted); font-size: 1.1rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; text-align: center; }
   .unsighted :global(.plate-art) { max-width: 10rem; opacity: 0.8; }
 </style>
