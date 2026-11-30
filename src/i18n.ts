@@ -36,7 +36,7 @@ const STRINGS = {
     'season.hint': 'Switch between the dry season (light) and the wet season (dark)',
     'lang.switch': 'Ler em português',
     'home.intro':
-      "I'm Guga, a student at Georgia Tech from Goiânia, Brazil. I build Panchi, a Python linear algebra library used by 400+ students, and keep field notes on what I learn.",
+      "I'm Gus, a student at Georgia Tech from Goiânia, Brazil. I build Panchi, a Python linear algebra library used by 400+ students, and keep field notes on what I learn.",
     'home.links.projects': 'Projects',
     'home.links.writing': 'Writing',
     'home.links.about': 'About',
@@ -102,7 +102,7 @@ const STRINGS = {
     'season.hint': 'Alternar entre a seca (claro) e a chuva (escuro)',
     'lang.switch': 'Read in English',
     'home.intro':
-      'Sou o Guga, estudante na Georgia Tech, de Goiânia. Construo o Panchi, uma biblioteca de álgebra linear em Python usada por mais de 400 estudantes, e mantenho notas de campo sobre o que aprendo.',
+      'Sou o Gus, estudante na Georgia Tech, de Goiânia. Construo o Panchi, uma biblioteca de álgebra linear em Python usada por mais de 400 estudantes, e mantenho notas de campo sobre o que aprendo.',
     'home.links.projects': 'Projetos',
     'home.links.writing': 'Escrita',
     'home.links.about': 'Sobre',

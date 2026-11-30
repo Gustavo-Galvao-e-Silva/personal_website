@@ -1,7 +1,7 @@
 // Personal details. Leave a field empty ('') to hide it everywhere.
 export const SITE = {
   name: 'Gustavo Galvão',
-  nickname: 'Guga',
+  nickname: 'Gus',
   email: '', // public contact address; empty hides it
 };
 

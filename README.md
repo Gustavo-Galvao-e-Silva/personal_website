@@ -1,4 +1,4 @@
-# The Troop: Guga's field journal
+# The Troop: Gus's field journal
 
 Personal site, built from the design doc *Personal Site Design Doc: The Troop*.
 A naturalist's field journal from the cerrado: every project is a primate.

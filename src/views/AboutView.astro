@@ -13,14 +13,14 @@ const { lang } = Astro.props;
 // The format is the joke; the content is real. Keep these true.
 const profile = {
   en: {
-    common: 'Guga (Gustavo Galvão e Silva)',
+    common: 'Gus (Gustavo Galvão e Silva)',
     range: 'Native to Goiânia, Goiás, Brazil. Currently found in Atlanta, Georgia.',
     habitat: 'Georgia Tech. Linear algebra study rooms. Hackathon hardware desks.',
     behaviour: 'Builds tools students use, most of all Panchi. Leads PLUS sessions for MATH 1554. Ran the hardware desk at HackGT 13.',
     status: 'Looking for Summer 2027 internships.',
   },
   pt: {
-    common: 'Guga (Gustavo Galvão e Silva)',
+    common: 'Gus (Gustavo Galvão e Silva)',
     range: 'Nativo de Goiânia, Goiás. Atualmente avistado em Atlanta, Geórgia.',
     habitat: 'Georgia Tech. Salas de estudo de álgebra linear. Mesas de hardware de hackathons.',
     behaviour: 'Constrói ferramentas que estudantes usam, sobretudo o Panchi. Conduz sessões PLUS de MATH 1554. Cuidou da mesa de hardware do HackGT 13.',
@@ -38,8 +38,8 @@ const profile = {
           <Image
             src={photo}
             alt={lang === 'pt'
-              ? 'Guga, de óculos e camiseta branca, num gramado ensolarado, enquadrando a câmera com as mãos.'
-              : 'Guga in glasses and a white T-shirt on a sunny lawn, framing the camera with his hands.'}
+              ? 'Gus, de óculos e camiseta branca, num gramado ensolarado, enquadrando a câmera com as mãos.'
+              : 'Gus in glasses and a white T-shirt on a sunny lawn, framing the camera with his hands.'}
             widths={[420, 640, 840]}
             sizes="(max-width: 860px) 90vw, 420px"
             loading="eager"
