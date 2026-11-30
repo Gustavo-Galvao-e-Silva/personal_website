@@ -10,21 +10,22 @@ import { SITE, SOCIALS } from '../consts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
-// The format is the joke; the content is real. Keep these true.
 const profile = {
   en: {
-    common: 'Gus (Gustavo Galvão e Silva)',
-    range: 'Native to Goiânia, Goiás, Brazil. Currently found in Atlanta, Georgia.',
-    habitat: 'Georgia Tech. Linear algebra study rooms. Hackathon hardware desks.',
-    behaviour: 'Builds tools students use, most of all Panchi. Leads PLUS sessions for MATH 1554. Ran the hardware desk at HackGT 13.',
-    status: 'Looking for Summer 2027 internships.',
+    common: "Gus, Guga",
+    scientific: "Gustavo Galvão e Silva",
+    range: "Native to Goiânia, Goiás, Brazil. Currently found in Atlanta, Georgia",
+    habitat: "Georgia Tech campus, Atlanta's parks and streets",
+    behaviour: "Builds things, lies in bed reading, perambulates around the city",
+    status: "Looking for Summer 2027 internships",
   },
   pt: {
-    common: 'Gus (Gustavo Galvão e Silva)',
-    range: 'Nativo de Goiânia, Goiás. Atualmente avistado em Atlanta, Geórgia.',
-    habitat: 'Georgia Tech. Salas de estudo de álgebra linear. Mesas de hardware de hackathons.',
-    behaviour: 'Constrói ferramentas que estudantes usam, sobretudo o Panchi. Conduz sessões PLUS de MATH 1554. Cuidou da mesa de hardware do HackGT 13.',
-    status: 'Procurando estágio para o verão de 2027.',
+    common: "Gus, Guga",
+    scientific: "Gustavo Galvão e Silva",
+    range: "Nativo de Goiânia, Goiás. Atualmente encontrado em Atlanta, Geórgia",
+    habitat: "Campus da Georgia Tech, parques e ruas de Atlanta",
+    behaviour: "Constrói coisas, lê deitado na cama, perambula pela cidade",
+    status: "Procurando estágios para o verão de 2027",
   },
 }[lang];
 ---
@@ -47,7 +48,7 @@ const profile = {
         </div>
         <figcaption>
           <span class="fig">Fig. 1.</span>{' '}
-          {lang === 'pt' ? 'Fotografia de campo: o espécime enquadra o observador.' : 'Field photograph: the specimen, framing the observer.'}
+          {lang === 'pt' ? 'Fotografia de campo: espécime enquadrando o observador.' : 'Field photograph: specimen framing the observer.'}
         </figcaption>
       </figure>
       <div class="profile">
@@ -55,6 +56,7 @@ const profile = {
         <h1 data-pagefind-meta="title">{SITE.nickname}</h1>
         <dl>
           <div><dt class="label">{t(lang, 'about.common')}</dt><dd>{profile.common}</dd></div>
+          <div><dt class="label">{t(lang, 'about.scientific')}</dt><dd>{profile.scientific}</dd></div>
           <div><dt class="label">{t(lang, 'about.range')}</dt><dd>{profile.range}</dd></div>
           <div><dt class="label">{t(lang, 'about.habitat')}</dt><dd>{profile.habitat}</dd></div>
           <div><dt class="label">{t(lang, 'about.behaviour')}</dt><dd>{profile.behaviour}</dd></div>
@@ -70,22 +72,22 @@ const profile = {
       <h2>{t(lang, 'about.bio')}</h2>
       {lang === 'en' ? (
         <>
-          <p>I grew up in Goiânia, in Brazil's cerrado, where saguis live in the city's trees. Now I'm at Georgia Tech, and most of my time goes to linear algebra: teaching it in PLUS sessions and building <a href={l(lang, '/troop/panchi')}>Panchi</a>, a Python library that shows what a matrix actually does.</p>
-          <p>I like building software that other students depend on. I'm looking for a Summer 2027 role where I can keep doing that.</p>
+          <p>I grew up in Goiânia, in Brazil's cerrado, where saguis live in the city's trees. Now I'm at Georgia Tech, and most of my time goes to linear algebra: teaching it in PLUS sessions and building <a href={l(lang, '/troop/panchi')}>panchi</a>, a Python library that shows what linear algebra is actually doing.</p>
+          <p>I like building software that saves people time on things they'd rather not be doing. I'm looking for a Summer 2027 role where I can keep doing that.</p>
         </>
       ) : (
         <>
-          <p>Cresci em Goiânia, no cerrado, onde os saguis moram nas árvores da cidade. Hoje estou na Georgia Tech, e a maior parte do meu tempo vai para a álgebra linear: ensinando nas sessões PLUS e construindo o <a href={l(lang, '/troop/panchi')}>Panchi</a>, uma biblioteca em Python que mostra o que uma matriz realmente faz.</p>
-          <p>Gosto de construir software de que outros estudantes dependem. Estou procurando uma vaga para o verão de 2027 em que eu possa continuar fazendo isso.</p>
+          <p>Cresci em Goiânia, no cerrado, onde os saguis moram nas árvores da cidade. Hoje estou na Georgia Tech, e a maior parte do meu tempo vai para a álgebra linear: ensinando nas sessões PLUS e construindo o <a href={l(lang, '/troop/panchi')}>panchi</a>, uma biblioteca em Python que mostra o que a álgebra linear realmente está fazendo.</p>
+          <p>Gosto de fazer software que poupa o tempo das pessoas com coisas que elas não querem estar fazendo. Estou procurando uma vaga para o verão de 2027 em que eu possa continuar fazendo isso.</p>
         </>
       )}
 
       <h2>{t(lang, 'about.now')}</h2>
       <ul>
         {lang === 'en' ? (
-          <><li>Adding SVD to Panchi, built on the Jacobi eigenvalue method.</li><li>Getting Panchi ready for more outside contributors.</li></>
+          <><li>Growing panchi</li><li>Teaching linear algebra in PLUS sessions</li><li>Learning the guitar (poorly)</li></>
         ) : (
-          <><li>Adicionando SVD ao Panchi, com base no método de autovalores de Jacobi.</li><li>Preparando o Panchi para receber mais contribuidores externos.</li></>
+          <><li>Fazendo o panchi crescer</li><li>Ensinando álgebra linear nas sessões PLUS</li><li>Aprendendo a tocar violão (mal)</li></>
         )}
       </ul>
 
