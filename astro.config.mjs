@@ -4,9 +4,9 @@ import sitemap from '@astrojs/sitemap';
 import { rehypeSidenotes } from './src/plugins/rehype-sidenotes.mjs';
 
 // SITE and BASE are set by the GitHub Pages workflow. Locally they fall back
-// to the GitHub Pages address; switch `site` to the custom domain once it exists.
+// to the custom domain.
 export default defineConfig({
-  site: process.env.SITE ?? 'https://gustavo-galvao-e-silva.github.io',
+  site: process.env.SITE ?? 'https://gusgalvao.com',
   base: process.env.BASE ?? '/',
   trailingSlash: 'ignore',
   i18n: {
