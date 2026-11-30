@@ -3,6 +3,10 @@ name: Panchi
 binomial: Pan linearis
 animal: chimpanzé
 illustration: chimp
+icon: ../../../assets/panchi/icon.png
+logo: ../../../assets/panchi/logo.png
+iconDark: ../../../assets/panchi/icon-dark.png
+logoDark: ../../../assets/panchi/logo-dark.png
 summary: Uma biblioteca de álgebra linear em Python para estudantes, com números simbólicos exatos e visualizações animadas.
 status: active
 habitat: [Python, manim, MkDocs]

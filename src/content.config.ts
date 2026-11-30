@@ -5,11 +5,16 @@ import { z } from 'astro/zod';
 // Entries live in en/ and pt/ folders; the id is "<lang>/<slug>".
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/[^_]*.md' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     name: z.string(),
     binomial: z.string(), // playful, invented Latin name
     animal: z.string(), // common name of the animal, shown in the plate caption
     illustration: z.enum(['tamarin', 'sagui', 'chimp']),
+    // Optional brand marks: shown instead of the drawn plate when present.
+    icon: image().optional(), // square-ish mark for cards and the troop strip
+    logo: image().optional(), // full logo for the project page header
+    iconDark: image().optional(), // light-coloured versions, shown in Chuva (dark)
+    logoDark: image().optional(),
     summary: z.string(),
     status: z.enum(['active', 'shipped', 'dormant']),
     habitat: z.array(z.string()), // the stack

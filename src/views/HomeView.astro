@@ -61,7 +61,7 @@ const recent = [
       {projects.map((p) => (
         <li>
           <a href={l(lang, `/troop/${slugOf(p)}`)} aria-label={p.data.name}>
-            <Plate animal={p.data.illustration} caption={false} />
+            <Plate animal={p.data.illustration} image={p.data.icon} imageDark={p.data.iconDark} caption={false} />
             <span class="name">{p.data.name}</span>
           </a>
         </li>
@@ -154,13 +154,11 @@ const recent = [
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
-    opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: color 0.2s ease;
   }
+  .strip a .name { color: var(--tinta); }
   .strip a:hover .name,
-  .strip a:focus-visible .name { opacity: 1; color: var(--tinta); }
-  .unsighted .name { opacity: 0.8; }
-  @media (hover: none) { .name { opacity: 1; } }
+  .strip a:focus-visible .name { color: var(--terra); }
 
   @media (max-width: 760px) {
     .who, .opening :global(.hero-plate) { grid-column: 1 / -1; }

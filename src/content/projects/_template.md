@@ -5,6 +5,9 @@ name: Project name
 binomial: Genus species       # playful invented Latin name for its animal
 animal: common name of the animal
 illustration: tamarin         # tamarin | sagui | chimp (draw new ones in src/components/plates/)
+# icon: ../../../assets/<project>/icon.png   # optional brand mark, replaces the drawn plate
+# logo: ../../../assets/<project>/logo.png   # optional full logo for the project page
+# iconDark / logoDark: optional light versions for Chuva (dark mode)
 summary: One sentence on what it does.
 status: active                # active | shipped | dormant
 habitat: [Python]             # the stack
