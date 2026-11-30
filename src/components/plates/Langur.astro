@@ -1,0 +1,61 @@
+---
+// Trachypithecus obscurus, dusky leaf monkey. Seated on a branch with a leaf at its chin.
+// Dark face, white "spectacles" round the eyes, pale muzzle and a pointed crest.
+import { scallop, hairs } from './geom';
+const mane = scallop(150, 112, 46, 48, 26, 1.08, 5);
+const maneHair = hairs(150, 112, 46, 48, 26, 0.66, 0.9, 9);
+const crest = 'M132 76 C 136 62, 144 54, 150 40 C 156 54, 164 62, 168 76 Z';
+const body = 'M116 254 C 98 222, 104 176, 128 158 L 172 158 C 196 176, 202 222, 184 254 Z';
+// Langurs' long tails hang straight down
+const tail = 'M178 252 C 194 278, 198 306, 190 336';
+const armL = 'M128 168 C 110 186, 104 208, 114 210 C 124 210, 130 180, 134 152';
+const armR = 'M169 166 C 182 194, 186 224, 178 252';
+const branch = 'M-6 259 C 50 254, 110 251, 170 251 C 220 251, 262 246, 306 238 L 306 246 C 264 254, 222 261, 170 262 C 110 263, 50 270, -6 280 Z';
+---
+<svg viewBox="0 0 300 340" class="art critter langur">
+  <!-- Idle animations (classes c-*) live in Plate.astro and only run without prefers-reduced-motion. -->
+  <g class="ink">
+    <g class="c-tail"><path d={tail} class="tube-out" /><path d={tail} class="tube-in" /></g>
+    <path d={branch} class="paper" />
+    <path d="M22 262 c 8 -1, 14 -1, 22 -2 M88 258 c 10 -1, 18 -1, 26 -1 M214 255 c 8 0, 12 -1, 18 -2 M262 249 l9 -1.4" />
+    <ellipse cx="62" cy="262.5" rx="6" ry="2.6" />
+    <g class="c-twig">
+      <path d="M232 251 C 246 234, 262 228, 290 222" />
+      <path d="M250 238 c 6 -14, 18 -18, 26 -14 c -4 10, -16 16, -26 14 Z M268 228 c 0 -14, 8 -22, 16 -22 c 0 10, -6 18, -16 22 Z" class="leaf" />
+    </g>
+    <path d={body} class="paper" />
+    <path d="M126 204 l6 8 M170 200 l-5 9 M140 230 l4 7 M162 232 l-3 7 M156 186 l1 8" />
+    <path d={armR} class="tube-out" /><path d={armR} class="tube-in" />
+    <path d={armL} class="tube-out" /><path d={armL} class="tube-in" />
+    <path d="M114 254 c 0 -8, 14 -9, 16 -1 M170 253 c 2 -8, 16 -7, 16 1" class="paper" />
+    <path d="M118 254 v3 M123 254 v3.5 M174 254 v3.5 M179 254 v3" />
+    <g class="c-head">
+      <path d={crest} class="paper" />
+      <path d="M143 62 l4 12 M150 50 l0 18 M157 62 l-4 12" />
+      <path d={mane} class="paper" />
+      <path d={maneHair} />
+      <g class="c-face">
+        <path d="M150 90 C 166 90, 172 102, 170 115 C 168 128, 162 140, 150 142 C 138 140, 132 128, 130 115 C 128 102, 134 90, 150 90 Z" class="face" />
+        <g class="c-blink">
+          <!-- the white rings that give it its other name, the spectacled langur -->
+          <circle cx="141" cy="110" r="6.8" class="spectacle" /><circle cx="159" cy="110" r="6.8" class="spectacle" />
+          <circle cx="142.4" cy="108.6" r="1.3" class="glint" /><circle cx="160.4" cy="108.6" r="1.3" class="glint" />
+        </g>
+        <path d="M141 129 C 141 122, 159 122, 159 129 C 159 136, 154 140, 150 140 C 146 140, 141 136, 141 129 Z" class="muzzle" />
+        <path d="M147.5 126 q-.5 1.2 -1.6 1.5 M152.5 126 q.5 1.2 1.6 1.5 M146 134 q4 2 8 0" class="muzzle-line" />
+      </g>
+    </g>
+    <!-- a leaf held up to the chin, hand in front -->
+    <path d="M134 150 C 116 156, 96 148, 88 126 C 110 118, 128 132, 134 150 Z" class="leaf" />
+    <path d="M134 150 C 120 142, 104 134, 92 128" />
+    <ellipse cx="134" cy="151" rx="6" ry="5" class="paper" />
+    <path d="M249 240 c 2 -5, 7 -6, 10 -4 c -2 5, -7 7, -10 4 Z" class="leaf c-fall c-fall-1" />
+    <path d="M270 226 c 2 -5, 7 -6, 10 -4 c -2 5, -7 7, -10 4 Z" class="leaf c-fall c-fall-2" />
+  </g>
+  <g class="wash">
+    <g class="c-tail"><path d={tail} class="wash-tube" /></g>
+    <path d={body} />
+    <path d={armL} class="wash-tube" /><path d={armR} class="wash-tube" />
+    <g class="c-head"><path d={mane} /><path d={crest} /></g>
+  </g>
+</svg>

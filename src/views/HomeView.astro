@@ -141,6 +141,7 @@ const recent = [
   /* Every tile is the same square, whatever the shape of the logo or drawing inside */
   .strip :global(.plate) {
     aspect-ratio: 1;
+    container-type: size;
     display: grid;
     place-items: center;
     padding: 0.9rem;
@@ -149,6 +150,8 @@ const recent = [
     transition: transform 0.25s ease, border-color 0.25s ease;
   }
   .strip :global(.plate-art) { width: 100%; }
+  /* Tall drawings shrink to fit the square instead of stretching the tile */
+  .strip :global(.plate-art svg) { max-height: 100cqh; }
   .strip a:hover :global(.plate),
   .strip a:focus-visible :global(.plate) { transform: translateY(-3px) rotate(-1deg); border-color: var(--muted); }
   .name {

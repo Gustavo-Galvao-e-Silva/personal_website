@@ -10,7 +10,7 @@ const projects = defineCollection({
     binomial: z.string(), // playful, invented Latin name
     animal: z.string(), // common name of the animal, shown in the plate caption
     // Drawn plate; optional when the project has its own icon/logo. Missing → the "not yet sighted" plate.
-    illustration: z.enum(['tamarin', 'sagui', 'chimp']).optional(),
+    illustration: z.enum(['tamarin', 'sagui', 'chimp', 'langur']).optional(),
     // Optional brand marks: shown instead of the drawn plate when present.
     icon: image().optional(), // square-ish mark for cards and the troop strip
     logo: image().optional(), // full logo for the project page header

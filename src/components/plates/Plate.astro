@@ -2,12 +2,13 @@
 import Tamarin from './Tamarin.astro';
 import Sagui from './Sagui.astro';
 import Chimp from './Chimp.astro';
+import Langur from './Langur.astro';
 import Unknown from './Unknown.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
-  animal: 'tamarin' | 'sagui' | 'chimp' | 'unknown';
+  animal: 'tamarin' | 'sagui' | 'chimp' | 'langur' | 'unknown';
   fig?: string | number;
   latin?: string;
   common?: string;
@@ -21,7 +22,7 @@ interface Props {
   imageDark?: ImageMetadata;
 }
 const { animal, fig, latin, common, label, caption = true, class: cls, image, imageDark } = Astro.props;
-const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, unknown: Unknown }[animal];
+const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, langur: Langur, unknown: Unknown }[animal];
 ---
 <figure class:list={['plate', `plate-${animal}`, cls]}>
   {image ? (
@@ -100,6 +101,10 @@ const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, unknown: Unknown }[a
   .art .wash .sagui-fur { fill: var(--sagui-fur); }
   .art .wash .sagui-head { fill: var(--sagui-head); }
   .art .wash .wash-tube.sagui-tail { stroke: var(--sagui-tail); }
+  /* The leaf monkey: white spectacles and a pale muzzle on the dark face */
+  .art .ink .spectacle { fill: none; stroke: var(--papel); stroke-width: 2.4; }
+  .art .ink .muzzle { fill: var(--papel); stroke: none; }
+  .art .ink .muzzle-line { stroke-width: 1.2; }
 
   /* Not yet sighted */
   .art.unknown g { fill: none; stroke: var(--capim); stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; }
@@ -121,15 +126,19 @@ const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, unknown: Unknown }[a
     /* Blink: eyes squash shut for a moment, sometimes twice */
     .critter .c-blink { animation: c-blink 6.2s infinite; }
     .tamarin .c-blink { transform-origin: 150px 107px; }
+    .langur .c-blink { transform-origin: 150px 110px; animation-delay: -3s; }
     .sagui .c-blink { transform-origin: 98px 117px; animation-duration: 5.3s; animation-delay: -2s; }
 
     /* Look around: the head turns, the face leads a little */
     .tamarin .c-head { transform-origin: 150px 165px; animation: c-look 13s ease-in-out infinite; }
     .tamarin .c-face { animation: c-glance 13s ease-in-out infinite; }
+    .langur .c-head { transform-origin: 150px 160px; animation: c-look 15s ease-in-out infinite; animation-delay: -5s; }
+    .langur .c-face { animation: c-glance 15s ease-in-out infinite; animation-delay: -5s; }
     .sagui .c-head { transform-origin: 104px 142px; animation: c-look-sagui 11s ease-in-out infinite; }
 
     /* Tails swish from the root */
     .tamarin .c-tail { transform-origin: 180px 250px; animation: c-swish 5.5s ease-in-out infinite; }
+    .langur .c-tail { transform-origin: 178px 252px; animation: c-swish 6.5s ease-in-out infinite; }
     .sagui .c-tail { transform-origin: 230px 150px; animation: c-swish 4.6s ease-in-out infinite; animation-delay: -1.3s; }
 
     /* The marmoset scratches its chin with a front paw */
@@ -139,6 +148,9 @@ const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, unknown: Unknown }[a
     .tamarin .c-twig { transform-origin: 246px 249px; animation: c-flutter 3.8s ease-in-out infinite; }
     .tamarin .c-fall { transform-box: fill-box; transform-origin: center; animation: c-fall 16s ease-in infinite; }
     .tamarin .c-fall-2 { animation-delay: -8s; animation-duration: 19s; }
+    .langur .c-twig { transform-origin: 232px 251px; animation: c-flutter 4.2s ease-in-out infinite; }
+    .langur .c-fall { transform-box: fill-box; transform-origin: center; animation: c-fall 18s ease-in infinite; animation-delay: -4s; }
+    .langur .c-fall-2 { animation-delay: -13s; animation-duration: 21s; }
 
     /* The whole branch sways a touch, pivoting at its left end */
     .critter { transform-origin: 0% 75%; animation: c-sway 7s ease-in-out infinite; }

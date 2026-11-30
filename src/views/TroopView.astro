@@ -85,7 +85,9 @@ const present = statuses.filter((s) => projects.some((p) => p.data.status === s)
   }
   a.card:hover { border-color: var(--muted); }
   a.card:hover h2 { color: var(--terra); }
-  .card :global(.plate-art) { max-width: 15rem; margin: 0 auto; }
+  /* Every plate gets the same box (the drawings' 300x340 shape), with the logo or
+     drawing centred in it, so a short logo and a tall monkey line up the same */
+  .card :global(.plate-art) { max-width: 15rem; margin: 0 auto; aspect-ratio: 300 / 340; display: grid; place-items: center; }
   h2 { margin: 1rem 0 0; font-size: 1.5rem; font-weight: 500; }
   .summary { margin: 0.4rem 0 0; color: var(--tinta-2); font-size: 0.98rem; }
   .field-data {
