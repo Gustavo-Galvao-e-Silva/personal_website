@@ -1,10 +1,9 @@
-// Personal details. Leave a field empty ('') to hide it everywhere.
 export const SITE = {
-  name: 'Gustavo Galvão',
-  nickname: 'Gus',
-  email: '', // public contact address; empty hides it
+  name: "Gustavo Galvão",
+  nickname: "Gus",
+  email: "gustavo.galvaoesilva@gmail.com",
 };
 
 export const SOCIALS = [
-  { label: 'GitHub', href: 'https://github.com/Gustavo-Galvao-e-Silva' },
+  { label: "GitHub", href: "https://github.com/Gustavo-Galvao-e-Silva" },
 ];

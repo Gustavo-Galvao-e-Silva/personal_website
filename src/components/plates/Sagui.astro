@@ -1,19 +1,41 @@
 ---
 // Callithrix penicillata, sagui-de-tufos-pretos. Crouched on a branch, head turned to the viewer.
-import { hairs } from './geom';
+// Head after the real animal: a fluffy dark head, a greyish face mask with a short white blaze
+// up the forehead, dot eyes, a small muzzle and thin "pencil" ear tufts that hang down.
+import { scallop } from './geom';
 const body = 'M106 168 C 98 140, 128 116, 176 118 C 216 120, 238 140, 232 168 Z';
 const tail = 'M228 150 C 256 160, 266 192, 256 222 C 250 242, 230 240, 234 224';
 const legF = 'M116 150 C 112 158, 112 166, 116 172';
 const legB = 'M212 140 C 222 152, 222 162, 214 172';
 const branch = 'M-6 171 C 70 166, 150 167, 220 165 C 260 164, 286 160, 306 156 L 306 164 C 284 170, 258 175, 220 176 C 150 178, 70 180, -6 188 Z';
-const headHair = hairs(98, 116, 27, 27, 11, 0.8, 0.95, 9);
-const fan = (x: number, y: number, dir: number) =>
-  [-62, -50, -38, -26, -14, -2].map((deg, i) => {
-    const a = ((dir < 0 ? 180 - deg : deg) * Math.PI) / 180;
-    const len = 15 + (i % 3) * 3;
-    return `M${x} ${y} q${(Math.cos(a) * len * 0.5).toFixed(1)} ${(-Math.sin(a) * len * 0.62).toFixed(1)} ${(Math.cos(a) * len).toFixed(1)} ${(-Math.sin(a) * len).toFixed(1)}`;
-  }).join('');
-const tufts = fan(77, 108, -1) + fan(119, 108, 1);
+
+// Fluffy dark head, a little wider at the cheeks
+const head = scallop(98, 116, 30, 26, 22, 1.06, 5);
+// Greyish face mask (heart-shaped, narrowing to the chin)
+const P = (dx: number, dy: number) => (x: number, y: number) => `${x + dx} ${y + dy}`;
+const face = (dx = 0, dy = 0) => {
+  const p = P(dx, dy);
+  return `M${p(98, 99)} C ${p(101, 99)}, ${p(103, 101)}, ${p(103.5, 105)} C ${p(110, 105)}, ${p(115, 111)}, ${p(114, 121)} C ${p(113, 132)}, ${p(106, 139)}, ${p(98, 140)} C ${p(90, 139)}, ${p(83, 132)}, ${p(82, 121)} C ${p(81, 111)}, ${p(86, 105)}, ${p(92.5, 105)} C ${p(93, 101)}, ${p(95, 99)}, ${p(98, 99)} Z`;
+};
+// The white blaze: a short teardrop on the forehead, between and above the eyes
+const blaze = (dx = 0, dy = 0) => {
+  const p = P(dx, dy);
+  return `M${p(98, 99)} C ${p(101, 99)}, ${p(103, 102)}, ${p(102.5, 106)} C ${p(102, 109.5)}, ${p(100, 111.5)}, ${p(98, 112)} C ${p(96, 111.5)}, ${p(94, 109.5)}, ${p(93.5, 106)} C ${p(93, 102)}, ${p(95, 99)}, ${p(98, 99)} Z`;
+};
+// Hair strokes across the crown only (upper half of the head)
+const crownHair = Array.from({ length: 9 }, (_, i) => {
+  const a = Math.PI * (1.08 + i * 0.105);
+  const pt = (r: number, da = 0) => `${(98 + Math.cos(a + da) * 30 * r).toFixed(1)} ${(116 + Math.sin(a + da) * 26 * r).toFixed(1)}`;
+  return `M${pt(0.8)}L${pt(0.96, 0.05)}`;
+}).join('');
+// Small rounded ears at the top corners of the head
+const ears = 'M69 97 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 Z M114 97 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 Z';
+// Pencil tufts: a few thin wisps hanging from behind each ear, close to the head
+const pencil = (x: number, y: number, dir: number) =>
+  Array.from({ length: 3 }, (_, i) =>
+    `M${x} ${y} Q${x + dir * (6 + i * 1.5)} ${y + 5} ${x + dir * (5 + i * 2)} ${y + 20 + i * 4}`
+  ).join('');
+const tufts = pencil(72, 98, -1) + pencil(124, 98, 1);
 ---
 <svg viewBox="0 0 300 250" class="art">
   <g class="ink">
@@ -26,19 +48,28 @@ const tufts = fan(77, 108, -1) + fan(119, 108, 1);
     <path d={legB} class="tube-out" /><path d={legB} class="tube-in" />
     <path d={legF} class="tube-out" /><path d={legF} class="tube-in" />
     <path d="M108 172 c 2 -6, 14 -6, 15 0 M206 172 c 2 -6, 14 -6, 15 0" class="paper" />
-    <!-- ear tufts: brushes of dark hair -->
-    <path d={tufts} class="tuft-hair" />
-    <circle cx="98" cy="116" r="27" class="paper" />
-    <path d={headHair} />
-    <!-- white forehead blaze, outlined -->
-    <path d="M98 96 c -4 4, -4 9, 0 12 c 4 -3, 4 -8, 0 -12 Z" />
-    <circle cx="90" cy="118" r="3.6" class="pupil" /><circle cx="106" cy="118" r="3.6" class="pupil" />
-    <circle cx="91" cy="117" r=".9" class="glint" /><circle cx="107" cy="117" r=".9" class="glint" />
-    <path d="M95 128 q3 2 6 0 M93 134 q5 3 10 0" />
+    <!-- ear tufts: thin dark wisps hanging behind the ears -->
+    <path d={tufts} class="tuft-wisp" />
+    <path d={ears} class="paper" />
+    <path d={head} class="paper" />
+    <path d={crownHair} />
+    <!-- greyish face mask and the white forehead blaze -->
+    <path d={face()} class="paper" />
+    <path d={blaze()} class="blaze" />
+    <!-- cartoon eyes: solid ink dots with a glint -->
+    <circle cx="91" cy="117" r="3.6" class="pupil" /><circle cx="105" cy="117" r="3.6" class="pupil" />
+    <circle cx="92" cy="116" r=".9" class="glint" /><circle cx="106" cy="116" r=".9" class="glint" />
+    <!-- small muzzle -->
+    <path d="M95.5 126 q2.5 -1.6 5 0 q-.6 2.6 -2.5 2.6 q-1.9 0 -2.5 -2.6 Z" class="pupil" />
+    <path d="M94 132.5 q4 2.4 8 0" />
   </g>
   <g class="wash">
-    <path d={tail} class="wash-tube" />
-    <path d={body} />
-    <circle cx="98" cy="116" r="27" />
+    <path d={tail} class="wash-tube sagui-tail" />
+    <path d={body} class="sagui-fur" />
+    <!-- cut-outs are shifted by (-4, -3) to cancel the wash's offset, so they line up with the ink -->
+    <path d={ears} class="sagui-head" />
+    <path class="sagui-head" fill-rule="evenodd" d={`${head} ${face(-4, -3)}`} />
+    <!-- light wash on the face mask; the blaze stays bare paper -->
+    <path class="sagui-face" fill-rule="evenodd" d={`${face(-4, -3)} ${blaze(-4, -3)}`} />
   </g>
 </svg>
