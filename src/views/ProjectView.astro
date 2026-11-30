@@ -1,0 +1,101 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Plate from '../components/plates/Plate.astro';
+import { t, l, formatDate, type Lang } from '../i18n';
+import { getProjects, getNotes, slugOf, type Project } from '../content';
+
+interface Props { lang: Lang; project: Project }
+const { lang, project } = Astro.props;
+const d = project.data;
+const slug = slugOf(project);
+const { Content } = await render(project);
+const fig = (await getProjects(lang)).findIndex((p) => p.id === project.id) + 2;
+const otherLang: Lang = lang === 'en' ? 'pt' : 'en';
+const hasOther = (await getProjects(otherLang)).some((p) => slugOf(p) === slug);
+const related = (await getNotes(lang)).filter((n) => n.data.project === slug);
+---
+<Base lang={lang} title={d.name} description={d.summary} altHref={hasOther ? l(otherLang, `/troop/${slug}`) : null}>
+  <article class="page" data-pagefind-body>
+    <span hidden data-pagefind-meta={`type:${t(lang, 'type.project')}`}></span>
+    <header class="head reveal">
+      <Plate animal={d.illustration} fig={fig} latin={d.binomial} common={d.animal}
+        label={lang === 'pt' ? `Ilustração: ${d.animal}` : `Illustration: ${d.animal}`} />
+      <div>
+        <p class="label"><a href={l(lang, '/troop')}>{t(lang, 'troop.title')}</a> / {lang === 'pt' ? 'Espécime' : 'Specimen'}</p>
+        <h1 data-pagefind-meta="title">{d.name}</h1>
+        <p class="binomial"><i>{d.binomial}</i></p>
+        <p class="lede">{d.summary}</p>
+      </div>
+    </header>
+
+    <div class="sheet">
+      <aside class="spec" aria-label={lang === 'pt' ? 'Ficha técnica' : 'Datasheet'}>
+        <dl>
+          <div><dt class="label">{t(lang, 'field.what')}</dt><dd>{d.summary}</dd></div>
+          <div><dt class="label">{t(lang, 'field.habitat')}</dt><dd class="m">{d.habitat.join(' · ')}</dd></div>
+          <div><dt class="label">{t(lang, 'field.status')}</dt><dd class="m"><span class={`dot ${d.status}`}></span>{t(lang, `status.${d.status}`)}</dd></div>
+          {d.range && <div><dt class="label">{t(lang, 'field.range')}</dt><dd class="m">{d.range}</dd></div>}
+          {d.firstCommit && <div><dt class="label">{t(lang, 'field.first')}</dt><dd class="m">{formatDate(d.firstCommit, lang)}</dd></div>}
+          {d.links.length > 0 && (
+            <div><dt class="label">{t(lang, 'field.links')}</dt>
+              <dd class="m">{d.links.map((k, i) => <>{i > 0 && ' · '}<a href={k.href} rel="noopener">{k.label} ↗</a></>)}</dd>
+            </div>
+          )}
+        </dl>
+        {related.length > 0 && (
+          <div class="related">
+            <p class="label">{t(lang, 'nav.notes')}</p>
+            <ul>{related.map((n) => <li><a href={l(lang, `/notes/${slugOf(n)}`)}>{n.data.title}</a></li>)}</ul>
+          </div>
+        )}
+      </aside>
+      <div class="prose body">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2.5rem;
+    align-items: center;
+    padding-top: 3rem;
+  }
+  .head :global(.plate) { padding: 1.25rem; border: 1px solid var(--capim); }
+  .head .label a { color: inherit; }
+  h1 { margin: 0.5rem 0 0; font-size: clamp(2.6rem, 7vw, 4.2rem); font-weight: 400; letter-spacing: -0.02em; }
+  .binomial { margin: 0.3rem 0 0; font-family: var(--display); color: var(--muted); font-size: 1.2rem; }
+  .lede { margin: 1rem 0 0; }
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2.5rem;
+    margin-top: 3.5rem;
+    align-items: start;
+  }
+  .spec {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    border-top: 2px solid var(--tinta);
+  }
+  .spec dl { margin: 0; }
+  .spec dl > div { padding: 0.7rem 0; border-bottom: 1px solid var(--capim); }
+  .spec dd { margin: 0.25rem 0 0; font-size: 0.95rem; color: var(--tinta-2); }
+  .spec dd.m { font-family: var(--mono); font-size: 0.8rem; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 0.45rem; background: var(--muted); vertical-align: 0.1em; }
+  .dot.active { background: var(--mata); }
+  .dot.shipped { background: var(--ouro); }
+  .related { margin-top: 1.5rem; }
+  .related ul { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.95rem; }
+  .body { max-width: var(--read); }
+  .body > :global(h2:first-child) { margin-top: 0; }
+  @media (max-width: 860px) {
+    .head, .sheet { grid-template-columns: 1fr; }
+    .head :global(.plate) { max-width: 20rem; }
+    .spec { position: static; }
+  }
+</style>

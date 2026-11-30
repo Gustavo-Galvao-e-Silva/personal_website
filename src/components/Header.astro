@@ -1,98 +1,236 @@
 ---
-import { NAV, SITE } from '../consts';
-import Mark from './Mark.astro';
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+import { t, l, unlocalize, type Lang } from '../i18n';
+import { SITE } from '../consts';
+import BrandMark from './BrandMark.astro';
+import SaguiMini from './SaguiMini.astro';
+
+interface Props { lang: Lang; altHref?: string | null }
+const { lang, altHref } = Astro.props;
+const here = unlocalize(Astro.url.pathname);
+const nav = [
+  { key: 'nav.troop', path: '/troop' },
+  { key: 'nav.notes', path: '/notes' },
+  { key: 'nav.about', path: '/about' },
+] as const;
+const other: Lang = lang === 'en' ? 'pt' : 'en';
+const switchHref = altHref === undefined ? l(other, here) : altHref;
 ---
-<header class="wrap site-header">
-  <a href="/" class="brand" aria-label={`${SITE.name}, home`}>
-    <Mark size={22} class="brand-mark" />
-    <span>{SITE.name}</span>
-  </a>
-  <nav aria-label="Main">
-    {NAV.map((item) => (
-      <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
-    ))}
-    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
-      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" />
-        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
-      </svg>
-    </button>
-  </nav>
+<a class="skip" href="#main">{t(lang, 'nav.skip')}</a>
+<header class="site-header">
+  <div class="page bar">
+    <a class="brand" href={l(lang, '/')}>
+      <BrandMark />
+      <span>{SITE.name}</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <SaguiMini class="traveller" />
+      {nav.map((item) => (
+        <a href={l(lang, item.path)} aria-current={here.startsWith(item.path) ? 'page' : undefined}>
+          {t(lang, item.key)}
+        </a>
+      ))}
+    </nav>
+
+    <div class="tools">
+      <button type="button" class="tool search-open" aria-label={t(lang, 'nav.search')} title={`${t(lang, 'nav.search')} (⌘K)`}>
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        <kbd>⌘K</kbd>
+      </button>
+      <button type="button" class="tool season" title={t(lang, 'season.hint')} aria-label={t(lang, 'season.hint')}>
+        <span class="s-seca">{t(lang, 'season.seca')}</span><span class="slash">/</span><span class="s-chuva">{t(lang, 'season.chuva')}</span>
+      </button>
+      {switchHref && (
+        <a class="tool lang" href={switchHref} hreflang={other === 'pt' ? 'pt-BR' : 'en'} lang={other === 'pt' ? 'pt-BR' : 'en'} title={t(lang, 'lang.switch')}>
+          <span aria-hidden="true"><b class:list={{ on: lang === 'en' }}>EN</b> / <b class:list={{ on: lang === 'pt' }}>PT</b></span>
+          <span class="sr-only">{t(lang, 'lang.switch')}</span>
+        </a>
+      )}
+    </div>
+  </div>
 </header>
 
 <script>
-  const btn = document.querySelector('.theme-toggle');
-  btn?.addEventListener('click', () => {
-    const root = document.documentElement;
-    const current =
-      root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    const next = current === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch {}
+  // ---- Seca / Chuva toggle ----------------------------------------------
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const current = () =>
+    root.dataset.season ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'chuva' : 'seca');
+
+  function weather(kind: string) {
+    if (reduce.matches) return;
+    const box = document.createElement('div');
+    box.className = `weather weather-${kind}`;
+    box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('i');
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDelay = `${Math.random() * 300}ms`;
+      p.style.setProperty('--drift', `${(Math.random() - 0.5) * 80}px`);
+      p.style.setProperty('--spin', `${Math.random() * 360}deg`);
+      box.append(p);
+    }
+    document.body.append(box);
+    setTimeout(() => box.remove(), 1200);
+  }
+
+  document.querySelector('.season')?.addEventListener('click', () => {
+    const next = current() === 'chuva' ? 'seca' : 'chuva';
+    if (!reduce.matches) {
+      root.classList.add('season-shift');
+      setTimeout(() => root.classList.remove('season-shift'), 650);
+    }
+    root.dataset.season = next;
+    try { localStorage.setItem('season', next); } catch {}
+    weather(next === 'seca' ? 'petals' : 'rain');
   });
+
+  // ---- The travelling sagui ----------------------------------------------
+  // Sits above the hovered nav label and hops between labels. Off on phones and
+  // for reduced motion (CSS hides it there).
+  const nav = document.querySelector<HTMLElement>('.nav');
+  const sagui = nav?.querySelector<SVGElement>('.traveller');
+  if (nav && sagui) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    const home = links.find((a) => a.getAttribute('aria-current') === 'page');
+    let last = -1;
+    const sitOn = (a: HTMLAnchorElement | undefined, hop = true) => {
+      if (!a) { sagui.classList.remove('visible'); return; }
+      const x = a.offsetLeft + a.offsetWidth / 2 - 14;
+      sagui.style.setProperty('--x', `${x}px`);
+      sagui.classList.add('visible');
+      const idx = links.indexOf(a);
+      if (hop && idx !== last && last !== -1) {
+        sagui.classList.remove('hop');
+        void sagui.getBoundingClientRect();
+        sagui.classList.add('hop');
+      }
+      last = idx;
+    };
+    links.forEach((a) => {
+      a.addEventListener('mouseenter', () => sitOn(a));
+      a.addEventListener('focus', () => sitOn(a));
+    });
+    nav.addEventListener('mouseleave', () => (home ? sitOn(home) : sitOn(undefined)));
+    requestAnimationFrame(() => sitOn(home, false));
+  }
 </script>
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--papel) 92%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--capim);
+  }
+  .bar {
+    height: var(--header-h);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    gap: 1.5rem;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    font-size: 1.1rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    color: var(--tinta);
     text-decoration: none;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 500;
+    white-space: nowrap;
   }
-  .brand :global(.brand-mark) {
-    color: var(--accent);
-    transform-origin: 50% 90%;
-    transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  .nav {
+    position: relative;
+    display: flex;
+    gap: 1.4rem;
+    margin-right: auto;
   }
-  /* A little head-tilt on hover — the monkey is curious. */
-  .brand:hover :global(.brand-mark) {
-    transform: rotate(-12deg);
+  .nav a,
+  .tool {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
   }
-  nav {
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    color: var(--tinta);
+  }
+  .nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--ouro);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
+  }
+  .tools {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    font-family: var(--sans);
-    font-size: 0.875rem;
+    gap: 0.9rem;
   }
-  nav a {
-    color: var(--muted);
-    text-decoration: none;
-  }
-  nav a:hover,
-  nav a[aria-current='page'] {
-    color: var(--ink);
-  }
-  .theme-toggle {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0;
     background: none;
-    color: var(--muted);
+    border: 0;
     cursor: pointer;
   }
-  .theme-toggle:hover {
-    color: var(--ink);
-    background: var(--paper-raised);
+  .tool:hover { color: var(--tinta); }
+  kbd {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid var(--capim);
+    border-radius: 3px;
   }
-  @media (max-width: 480px) {
+  .slash { margin-inline: 0.25em; opacity: 0.6; }
+  /* the active season is shown in ink */
+  :global(:root) .s-seca { color: var(--tinta); }
+  :global(:root[data-season='chuva']) .s-seca { color: inherit; }
+  :global(:root[data-season='chuva']) .s-chuva { color: var(--tinta); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-season='seca'])) .s-seca { color: inherit; }
+    :global(:root:not([data-season='seca'])) .s-chuva { color: var(--tinta); }
+  }
+  .lang b { font-weight: 500; }
+  .lang b.on { color: var(--tinta); }
+
+  /* Travelling sagui */
+  .nav :global(.traveller) {
+    position: absolute;
+    left: 0;
+    top: -22px;
+    width: 28px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(var(--x, 0));
+    transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1), opacity 0.3s ease;
+  }
+  .nav :global(.traveller.visible) { opacity: 1; }
+  .nav :global(.traveller.hop) { animation: hop 0.45s ease-out; }
+  @keyframes hop {
+    0% { translate: 0 0; }
+    45% { translate: 0 -9px; }
+    100% { translate: 0 0; }
+  }
+  .bar { position: relative; }
+  @media (max-width: 760px), (prefers-reduced-motion: reduce) {
+    .nav :global(.traveller) { display: none; }
+  }
+
+  @media (max-width: 760px) {
+    .bar { gap: 0.9rem; height: auto; padding-block: 0.6rem; flex-wrap: wrap; }
     .brand span { display: none; }
-    nav { gap: 1rem; }
+    .nav { gap: 0.9rem; order: 3; width: 100%; margin: 0; }
+    .tools { margin-left: auto; gap: 0.7rem; }
+    kbd { display: none; }
   }
 </style>

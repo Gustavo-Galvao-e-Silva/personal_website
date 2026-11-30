@@ -1,0 +1,136 @@
+---
+import { t, asset, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<dialog class="palette" aria-label={t(lang, 'search.title')}
+  data-none={t(lang, 'search.none')} data-unavailable={t(lang, 'search.unavailable')} data-pagefind={asset('/pagefind/pagefind.js')}>
+  <form method="dialog" class="palette-inner" role="search">
+    <div class="palette-head">
+      <span class="label">{t(lang, 'search.title')}</span>
+      <button class="label close" value="close">{t(lang, 'search.close')} · Esc</button>
+    </div>
+    <input type="search" class="palette-input" placeholder={t(lang, 'search.placeholder')} aria-label={t(lang, 'search.placeholder')} autocomplete="off" />
+    <ol class="palette-results" role="listbox"></ol>
+    <p class="palette-status mono" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<script>
+  type Hit = { url: string; meta: { title?: string; type?: string }; excerpt: string };
+  const dlg = document.querySelector<HTMLDialogElement>('.palette')!;
+  const input = dlg.querySelector<HTMLInputElement>('.palette-input')!;
+  const list = dlg.querySelector<HTMLOListElement>('.palette-results')!;
+  const status = dlg.querySelector<HTMLElement>('.palette-status')!;
+  let pagefind: any = null;
+  let active = 0;
+
+  async function load() {
+    if (pagefind) return pagefind;
+    try {
+      pagefind = await import(/* @vite-ignore */ dlg.dataset.pagefind!);
+      await pagefind.init?.();
+    } catch {
+      status.textContent = dlg.dataset.unavailable ?? '';
+    }
+    return pagefind;
+  }
+
+  function open() {
+    if (dlg.open) return;
+    dlg.showModal();
+    input.select();
+    load();
+  }
+  document.querySelectorAll('.search-open').forEach((b) => b.addEventListener('click', open));
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  const select = (i: number) => {
+    const items = [...list.children] as HTMLElement[];
+    if (!items.length) return;
+    active = (i + items.length) % items.length;
+    items.forEach((el, j) => el.setAttribute('aria-selected', String(j === active)));
+    items[active].scrollIntoView({ block: 'nearest' });
+  };
+
+  let seq = 0;
+  input.addEventListener('input', async () => {
+    const q = input.value.trim();
+    const mine = ++seq;
+    const pf = await load();
+    if (!pf || mine !== seq) return;
+    if (!q) { list.replaceChildren(); status.textContent = ''; return; }
+    const res = await pf.debouncedSearch(q, {}, 150);
+    if (!res || mine !== seq) return;
+    const hits: Hit[] = await Promise.all(res.results.slice(0, 8).map((r: any) => r.data()));
+    list.replaceChildren(...hits.map((h, i) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      const a = document.createElement('a');
+      a.href = h.url;
+      a.innerHTML = `<span class="label">${h.meta.type ?? ''}</span><span class="t"></span><span class="x">${h.excerpt}</span>`;
+      a.querySelector('.t')!.textContent = h.meta.title ?? h.url;
+      li.append(a);
+      li.addEventListener('mousemove', () => select(i));
+      return li;
+    }));
+    status.textContent = hits.length ? '' : dlg.dataset.none ?? '';
+    select(0);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); select(active + 1); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); select(active - 1); }
+    if (e.key === 'Enter') {
+      const a = list.children[active]?.querySelector('a');
+      if (a) { e.preventDefault(); location.href = a.href; }
+    }
+  });
+</script>
+
+<style>
+  .palette {
+    width: min(40rem, calc(100vw - 2rem));
+    margin-top: 12vh;
+    padding: 0;
+    border: 1px solid var(--capim);
+    border-radius: 6px;
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.35);
+  }
+  .palette::backdrop { background: rgb(20 16 10 / 0.35); }
+  .palette-inner { padding: 1.1rem 1.25rem 1.25rem; }
+  .palette-head { display: flex; justify-content: space-between; align-items: center; }
+  .close { background: none; border: 0; cursor: pointer; }
+  .palette-input {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.4rem 0 0.6rem;
+    border: 0;
+    border-bottom: 1px solid var(--capim);
+    background: none;
+    color: var(--tinta);
+    font-family: var(--display);
+    font-size: 1.5rem;
+    outline: none;
+  }
+  .palette-input:focus-visible { border-bottom-color: var(--terra); }
+  .palette-results { list-style: none; margin: 0.75rem 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .palette-results :global(a) {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 0.1rem 1rem;
+    padding: 0.6rem 0.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--tinta);
+  }
+  .palette-results :global([aria-selected='true'] a) { background: var(--papel-2); }
+  .palette-results :global(.t) { font-family: var(--display); font-size: 1.05rem; }
+  .palette-results :global(.x) { grid-column: 2; font-size: 0.85rem; color: var(--muted); }
+  .palette-results :global(mark) { background: none; color: var(--terra); }
+  .palette-status:empty { display: none; }
+</style>

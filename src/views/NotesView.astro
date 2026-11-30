@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, l, formatDate, type Lang } from '../i18n';
+import { getNotes, slugOf, readingMinutes } from '../content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const notes = await getNotes(lang);
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
+---
+<Base lang={lang} title={t(lang, 'notes.title')} description={t(lang, 'notes.lede')} typing>
+  <div class="page">
+    <header class="head reveal">
+      <p class="label">{lang === 'pt' ? 'Diário de bordo' : 'Logbook'}</p>
+      <h1>{t(lang, 'notes.title')}</h1>
+      <p class="lede">{t(lang, 'notes.lede')}</p>
+    </header>
+
+    {tags.length > 1 && (
+      <ul class="chips" aria-label="Tags">
+        <li><button class="chip" aria-pressed="true" data-tag="all">{t(lang, 'notes.allTags')}</button></li>
+        {tags.map((tag) => <li><button class="chip" aria-pressed="false" data-tag={tag}>{tag}</button></li>)}
+      </ul>
+    )}
+
+    {notes.length === 0 ? <p class="mono">{t(lang, 'notes.empty')}</p> : (
+      <ol class="logbook">
+        {notes.map((n) => (
+          <li data-tags={n.data.tags.join(' ')}>
+            <time class="mono" datetime={n.data.date.toISOString()}>{formatDate(n.data.date, lang)}</time>
+            <a href={l(lang, `/notes/${slugOf(n)}`)}>{n.data.title}</a>
+            <span class="meta">
+              {n.data.draft && <span class="tag draft">{t(lang, 'notes.draft')}</span>}
+              {n.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+              <span class="mono">{readingMinutes(n)} {t(lang, 'notes.min')}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+</Base>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chips .chip')];
+  const rows = [...document.querySelectorAll<HTMLElement>('.logbook > li')];
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const tag = chip.dataset.tag!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      rows.forEach((r) => (r.hidden = tag !== 'all' && !r.dataset.tags!.split(' ').includes(tag)));
+    }),
+  );
+</script>
+
+<style>
+  .head { padding-top: 3rem; margin-bottom: 2.5rem; }
+  h1 { margin: 0.5rem 0 0; font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 400; }
+  .lede { margin: 1rem 0 0; }
+  .logbook { list-style: none; margin: 0; padding: 0; max-width: 52rem; border-top: 2px solid var(--tinta); }
+  .logbook li {
+    display: grid;
+    grid-template-columns: 7rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.8rem 0;
+    border-bottom: 1px dashed var(--capim);
+  }
+  .logbook a { font-family: var(--display); font-size: 1.2rem; color: var(--tinta); text-decoration: none; }
+  .logbook a:hover { color: var(--terra); }
+  .meta { display: flex; gap: 0.7rem; align-items: baseline; }
+  .draft { color: var(--terra); }
+  @media (max-width: 640px) {
+    .logbook li { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
+</style>

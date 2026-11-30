@@ -1,42 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
+import SaguiMini from '../components/SaguiMini.astro';
+import { t, l } from '../i18n';
 ---
-<Base title="Not found">
-  <section class="lost">
-    <div class="swing" aria-hidden="true"><span class="vine"></span><Mark size={44} /></div>
-    <p class="eyebrow">404</p>
-    <h1>Missed the branch.</h1>
-    <p class="sub">This page doesn't exist. It may have moved, or it was never here.</p>
-    <p class="meta"><a href="/">← Swing back home</a></p>
+<Base lang="en" title="404" description={t('en', '404.body')} altHref={null}>
+  <section class="page lost">
+    <div class="swing" aria-hidden="true"><span class="vine"></span><SaguiMini class="hanging" /></div>
+    <p class="label">404 · Fig. ?</p>
+    <h1>{t('en', '404.title')}</h1>
+    <p>{t('en', '404.body')} <a href={l('en', '/')}>{t('en', '404.home')}</a></p>
+    <p class="pt" lang="pt-BR">{t('pt', '404.title')} <a href={l('pt', '/')}>{t('pt', '404.home')}</a></p>
   </section>
 </Base>
 
 <style>
   .lost { padding-top: 3rem; text-align: center; }
-  .swing {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    color: var(--accent);
-    transform-origin: 50% 0;
-    margin-bottom: 1.5rem;
-  }
-  .vine { width: 1px; height: 48px; background: var(--muted); opacity: 0.6; }
+  .swing { display: inline-flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
+  .vine { width: 2px; height: 70px; background: var(--mata); }
+  .swing :global(.hanging) { width: 72px; transform: rotate(180deg) scaleX(-1); margin-top: -6px; }
   @media (prefers-reduced-motion: no-preference) {
-    .swing { animation: swing 3.2s ease-in-out infinite; }
+    .swing { animation: swing 3.4s ease-in-out infinite; }
   }
-  @keyframes swing {
-    0%, 100% { transform: rotate(9deg); }
-    50% { transform: rotate(-9deg); }
-  }
-  h1 {
-    margin: 0.5rem 0 0;
-    font-size: clamp(2rem, 6vw, 2.5rem);
-    font-weight: 400;
-    letter-spacing: -0.025em;
-  }
-  .sub { color: var(--ink-soft); }
-  a { text-decoration: none; }
-  a:hover { color: var(--accent); }
+  @keyframes swing { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+  h1 { font-size: clamp(2rem, 5.5vw, 3rem); font-weight: 400; margin: 0.6rem auto 0; max-width: 20ch; }
+  .pt { color: var(--muted); font-size: 0.95rem; }
 </style>

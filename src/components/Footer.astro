@@ -1,54 +1,80 @@
 ---
+import { t, l, type Lang } from '../i18n';
 import { SITE, SOCIALS } from '../consts';
-import Mark from './Mark.astro';
+import SaguiMini from './SaguiMini.astro';
+import TypingMonkey from './TypingMonkey.astro';
+
+interface Props { lang: Lang; typing?: boolean }
+const { lang, typing = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
-<footer class="wrap">
-  <div class="site-footer">
-  <div class="links meta">
-    <a href={`mailto:${SITE.email}`}>Email</a>
-    {SOCIALS.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label}</a>)}
-    <a href="/rss.xml">RSS</a>
-  </div>
-  <p class="sig meta">
-    <Mark size={14} />
-    <span>© {year} {SITE.name} · A <a href="/about#panchi-labs">Panchi Labs</a> production</span>
-  </p>
+<footer class="site-footer">
+  <div class="page">
+    <div class="edge">
+      <SaguiMini class="perched" scratch />
+    </div>
+    {typing && <TypingMonkey />}
+    <div class="row">
+      <p class="mono">{t(lang, 'footer.made')} · {year}</p>
+      <ul class="links">
+        {SITE.email && <li><a href={`mailto:${SITE.email}`}>Email</a></li>}
+        {SOCIALS.map((s) => <li><a href={s.href} rel="me noopener">{s.label}</a></li>)}
+        <li><a href={l(lang, '/rss.xml')}>RSS</a></li>
+      </ul>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    margin-top: 6rem;
-    padding-top: 1.5rem;
-    padding-bottom: 3rem;
-    border-top: 1px solid var(--rule);
+  .site-footer { margin-top: 7rem; padding-bottom: 2.5rem; }
+  .edge {
+    position: relative;
+    border-top: 1px solid var(--capim);
+  }
+  .edge :global(.perched) {
+    position: absolute;
+    right: 8%;
+    bottom: -2px;
+    width: 78px;
+  }
+  .row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: baseline;
     gap: 1rem;
+    margin-top: 1.25rem;
   }
+  .row p { margin: 0; }
   .links {
     display: flex;
-    flex-wrap: wrap;
-    gap: 1.1rem;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .links a,
-  .sig a {
+  .links a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     text-decoration: none;
   }
-  .links a:hover,
-  .sig a:hover {
-    color: var(--accent);
+  .links a:hover { text-decoration: underline; }
+
+  /* Idle sagui: scratches now and then */
+  @media (prefers-reduced-motion: no-preference) {
+    .edge :global(.arm) {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: scratch 9s ease-in-out infinite;
+    }
   }
-  .sig {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin: 0;
-  }
-  .sig :global(svg) {
-    color: var(--accent);
-    opacity: 0.8;
+  @keyframes scratch {
+    0%, 88%, 100% { transform: rotate(0); }
+    90% { transform: rotate(-35deg); }
+    92% { transform: rotate(-20deg); }
+    94% { transform: rotate(-38deg); }
+    96% { transform: rotate(-18deg); }
   }
 </style>

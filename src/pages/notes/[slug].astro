@@ -1,0 +1,12 @@
+---
+import NoteView from '../../views/NoteView.astro';
+import { getNotes, slugOf } from '../../content';
+export async function getStaticPaths() {
+  const notes = await getNotes('en');
+  return notes.map((note, i) => ({
+    params: { slug: slugOf(note) },
+    props: { note, newer: notes[i - 1], older: notes[i + 1] },
+  }));
+}
+---
+<NoteView lang="en" note={Astro.props.note} newer={Astro.props.newer} older={Astro.props.older} />

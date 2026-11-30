@@ -1,0 +1,130 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { t, l, formatDate, type Lang } from '../i18n';
+import { getNotes, getProjects, slugOf, readingMinutes, type Note } from '../content';
+
+interface Props { lang: Lang; note: Note; newer?: Note; older?: Note }
+const { lang, note, newer, older } = Astro.props;
+const d = note.data;
+const { Content } = await render(note);
+const otherLang: Lang = lang === 'en' ? 'pt' : 'en';
+const translation = d.translation
+  ? (await getNotes(otherLang)).find((n) => slugOf(n) === d.translation)
+  : undefined;
+const project = d.project ? (await getProjects(lang)).find((p) => slugOf(p) === d.project) : undefined;
+---
+<Base lang={lang} title={d.title} description={d.summary} type="article" typing
+  altHref={translation ? l(otherLang, `/notes/${slugOf(translation)}`) : null}>
+  <div class="vine" aria-hidden="true"><span></span></div>
+  <article class="page note" data-pagefind-body>
+    <span hidden data-pagefind-meta={`type:${t(lang, 'type.note')}`}></span>
+    <header class="head reveal">
+      <p class="label">
+        <a href={l(lang, '/notes')}>{t(lang, 'notes.title')}</a>{' · '}
+        <time datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>{' · '}
+        {readingMinutes(note)} {t(lang, 'notes.min')}
+        {d.draft && <> · <span class="draft">{t(lang, 'notes.draft')}</span></>}
+      </p>
+      <h1 data-pagefind-meta="title">{d.title}</h1>
+      <p class="summary">{d.summary}</p>
+      {d.tags.length > 0 && <p class="tags">{d.tags.map((tag) => <span class="tag">{tag}</span>)}</p>}
+      {translation && (
+        <p class="banner mono"><a href={l(otherLang, `/notes/${slugOf(translation)}`)} hreflang={otherLang === 'pt' ? 'pt-BR' : 'en'}>{t(lang, 'notes.translation')}</a></p>
+      )}
+    </header>
+
+    <div class="prose with-margin body">
+      <Content />
+    </div>
+
+    <footer class="after">
+      {project && (
+        <p class="related"><span class="label">{t(lang, 'notes.related')}</span>
+          <a href={l(lang, `/troop/${slugOf(project)}`)}>{project.data.name} <i>({project.data.binomial})</i></a></p>
+      )}
+      <nav class="pager" aria-label={t(lang, 'notes.title')}>
+        {older ? <a href={l(lang, `/notes/${slugOf(older)}`)}><span class="label">← {t(lang, 'notes.older')}</span>{older.data.title}</a> : <span></span>}
+        {newer && <a class="next" href={l(lang, `/notes/${slugOf(newer)}`)}><span class="label">{t(lang, 'notes.newer')} →</span>{newer.data.title}</a>}
+      </nav>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  // Reading progress: the vine grows down the left edge.
+  const vine = document.querySelector<HTMLElement>('.vine span');
+  const body = document.querySelector<HTMLElement>('.note .body');
+  if (vine && body) {
+    const update = () => {
+      const r = body.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
+      vine.style.transform = `scaleY(${p})`;
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+  // Phones: tap a footnote number to open its note in place.
+  document.querySelectorAll<HTMLAnchorElement>('.note [data-footnote-ref]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (innerWidth >= 1100) return;
+      const side = a.closest('sup')?.nextElementSibling;
+      if (!side?.classList.contains('sidenote')) return;
+      e.preventDefault();
+      side.classList.toggle('is-open');
+    });
+  });
+</script>
+
+<style>
+  .note { max-width: calc(var(--max) + var(--gutter) * 2); }
+  .head, .body, .after { max-width: var(--read); }
+  .head { padding-top: 3rem; margin-bottom: 2.5rem; }
+  .head .label a { color: inherit; }
+  .draft { color: var(--terra); }
+  h1 { margin: 0.6rem 0 0; font-size: clamp(2.2rem, 5.5vw, 3.2rem); font-weight: 400; letter-spacing: -0.02em; text-wrap: balance; }
+  .summary { margin: 0.8rem 0 0; font-style: italic; color: var(--muted); font-size: 1.1em; }
+  .tags { display: flex; gap: 0.8rem; margin: 0.8rem 0 0; }
+  .banner { margin: 1.2rem 0 0; padding: 0.5rem 0.8rem; border-left: 2px solid var(--ouro); background: var(--papel-2); }
+  .after { margin-top: 4rem; }
+  .related { display: flex; gap: 1rem; align-items: baseline; padding-bottom: 1.5rem; }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--capim);
+  }
+  .pager a { display: grid; gap: 0.2rem; max-width: 48%; color: var(--tinta); text-decoration: none; font-family: var(--display); }
+  .pager a:hover { color: var(--terra); }
+  .next { text-align: right; margin-left: auto; }
+
+  .vine {
+    position: fixed;
+    left: max(0.6rem, calc((100vw - var(--max)) / 2 - 2.5rem));
+    top: var(--header-h);
+    bottom: 0;
+    width: 2px;
+    background: color-mix(in srgb, var(--capim) 50%, transparent);
+    z-index: 10;
+  }
+  .vine span {
+    display: block;
+    height: 100%;
+    background: var(--mata);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+  .vine span::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: -4px;
+    width: 10px;
+    height: 7px;
+    border-radius: 70% 10% 70% 10%;
+    background: var(--mata);
+  }
+  @media (max-width: 760px) { .vine { display: none; } }
+</style>

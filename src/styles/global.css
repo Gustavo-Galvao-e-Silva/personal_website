@@ -1,59 +1,75 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/fraunces/wght-italic.css';
 @import '@fontsource-variable/newsreader';
 @import '@fontsource-variable/newsreader/wght-italic.css';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
 
-/* ---------- Tokens ----------
-   Palette: paper + ink, with a canopy-green accent and a
-   banana-cream highlight — a quiet nod to Panchi Labs. */
+/* ============================================================
+   Tokens. Seca (dry season) is light, Chuva (wet season) is dark.
+   Gold (ouro, ipê) is never used for text on Papel: it fails contrast.
+   ============================================================ */
 :root {
-  --paper: #f7f4ec;
-  --paper-raised: #eeeadf;
-  --ink: #1a1c17;
-  --ink-soft: #43463d;
-  --muted: #777a6d;
-  --rule: #e0ddcf;
-  --accent: #2f5d3a;
-  --banana: #f3e4a3;
-  --selection: #f3e4a3;
+  --papel: #f6efdf;
+  --papel-2: #efe6d0;
+  --tinta: #2b2218;
+  --tinta-2: #4a3d2e;
+  --muted: #6b5b45; /* captions and labels: 5.7:1 on papel */
+  --ouro: #d9902b;
+  --ipe: #f2c230;
+  --terra: #a8452b; /* links: 5.2:1 on papel */
+  --capim: #cbb68a; /* rules and borders only */
+  --mata: #4a6b45;
+  --wash-blend: multiply;
+  --grain-opacity: 0.07;
 
+  --display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
-  --sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --measure: 40rem;
-  --gutter: clamp(1rem, 5vw, 2rem);
+  --max: 1100px;
+  --read: 65ch;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --header-h: 3.5rem;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --paper: #131512;
-    --paper-raised: #1b1e19;
-    --ink: #e9e7dc;
-    --ink-soft: #c2c1b3;
-    --muted: #8a8c7e;
-    --rule: #2a2e27;
-    --accent: #8fc49a;
-    --banana: #e6cf6e;
-    --selection: #3d3a1f;
+  :root:not([data-season='seca']) {
+    --papel: #14201a;
+    --papel-2: #1b2a22;
+    --tinta: #efe6d2;
+    --tinta-2: #d6ccb6;
+    --muted: #b3a88f;
+    --terra: #e58e6c;
+    --capim: #3b4a3e;
+    --mata: #9cc096;
+    --wash-blend: screen;
+    --grain-opacity: 0.05;
     color-scheme: dark;
   }
 }
-:root[data-theme='dark'] {
-  --paper: #131512;
-  --paper-raised: #1b1e19;
-  --ink: #e9e7dc;
-  --ink-soft: #c2c1b3;
-  --muted: #8a8c7e;
-  --rule: #2a2e27;
-  --accent: #8fc49a;
-  --banana: #e6cf6e;
-  --selection: #3d3a1f;
+:root[data-season='chuva'] {
+  --papel: #14201a;
+  --papel-2: #1b2a22;
+  --tinta: #efe6d2;
+  --tinta-2: #d6ccb6;
+  --muted: #b3a88f;
+  --terra: #e58e6c;
+  --capim: #3b4a3e;
+  --mata: #9cc096;
+  --wash-blend: screen;
+  --grain-opacity: 0.05;
   color-scheme: dark;
 }
 
-/* ---------- Base ---------- */
+/* Crossfade when switching seasons (class added for ~600ms by the toggle) */
+:root.season-shift,
+:root.season-shift * {
+  transition: background-color 0.6s ease, color 0.6s ease, border-color 0.6s ease, fill 0.6s ease,
+    stroke 0.6s ease !important;
+}
+
+/* ============================================================ Base */
 *,
 *::before,
 *::after {
@@ -62,49 +78,74 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--papel);
+  color: var(--tinta);
   font-family: var(--serif);
-  font-size: 1.1875rem;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem); /* 18–20px */
   line-height: 1.6;
-  font-optical-sizing: auto;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 main {
   flex: 1;
 }
 
+/* Paper grain: an inline SVG noise filter, off for reduced motion / data saving */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--wash-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
+  body::before {
+    display: none;
+  }
+}
+
 ::selection {
-  background: var(--selection);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--ipe) 55%, transparent);
+  color: var(--tinta);
 }
 
 a {
-  color: inherit;
+  color: var(--terra);
   text-decoration-line: underline;
-  text-decoration-color: var(--rule);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--terra) 40%, transparent);
 }
 a:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--terra);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--tinta);
 }
 
 img,
@@ -112,89 +153,146 @@ svg {
   max-width: 100%;
 }
 
-.wrap {
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 200;
+  padding: 0.5rem 0.75rem;
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.skip:focus {
+  top: 0.75rem;
+}
+
+/* ============================================================ Layout */
+.page {
   width: 100%;
-  max-width: calc(var(--measure) + var(--gutter) * 2);
+  max-width: calc(var(--max) + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+.read {
+  max-width: var(--read);
+}
 
-.meta {
-  font-family: var(--sans);
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
+/* Field-journal labels: mono, uppercase, tracked */
+.label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.eyebrow {
-  font-family: var(--sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* Section heading with a hairline running to the edge */
-.section-head {
+/* A section heading with a hairline rule */
+.rule-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
   margin: 0 0 1.25rem;
 }
-.section-head::after {
+.rule-head::after {
   content: '';
   flex: 1;
-  border-top: 1px solid var(--rule);
-  transform: translateY(-0.2em);
-}
-.section-head a {
-  order: 2;
-  text-decoration: none;
-}
-.section-head a:hover {
-  color: var(--accent);
+  border-top: 1px solid var(--capim);
 }
 
-/* Banana highlighter — use <mark> in prose */
-mark {
-  background: linear-gradient(transparent 55%, var(--banana) 55%);
-  color: inherit;
-  padding: 0 0.1em;
+.lede {
+  font-size: 1.15em;
+  color: var(--tinta-2);
+  max-width: 52ch;
 }
 
-/* ---------- Prose ---------- */
+/* Chips (filters, tags) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--capim);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--tinta);
+  border-color: var(--muted);
+}
+.chip[aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+.tag {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mata);
+}
+
+/* ============================================================ Prose */
 .prose {
-  color: var(--ink-soft);
+  color: var(--tinta-2);
 }
 .prose > * {
-  margin-top: 0;
-  margin-bottom: 0;
+  margin-block: 0;
 }
 .prose > * + * {
-  margin-top: 1.25em;
-}
-.prose h2,
-.prose h3 {
-  color: var(--ink);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  margin-top: 2.25em;
+  margin-top: 1.2em;
 }
 .prose h2 {
-  font-size: 1.5rem;
+  font-size: 1.55rem;
+  margin-top: 2.2em;
 }
 .prose h3 {
   font-size: 1.2rem;
+  margin-top: 1.8em;
 }
 .prose h2 + *,
 .prose h3 + * {
   margin-top: 0.6em;
 }
 .prose strong {
-  color: var(--ink);
+  color: var(--tinta);
   font-weight: 600;
 }
 .prose ul,
@@ -202,90 +300,184 @@ mark {
   padding-left: 1.25em;
 }
 .prose li + li {
-  margin-top: 0.35em;
+  margin-top: 0.3em;
 }
 .prose li::marker {
   color: var(--muted);
 }
 .prose blockquote {
   margin-inline: 0;
-  padding-left: 1.25em;
-  border-left: 2px solid var(--accent);
+  padding-left: 1.2em;
+  border-left: 2px solid var(--ouro);
   font-style: italic;
-  color: var(--ink);
+  color: var(--tinta);
 }
-/* Section break: three tiny monkey marks instead of an asterism */
 .prose hr {
   border: 0;
-  height: 14px;
-  margin: 2.75em auto;
-  width: 50px;
-  color: var(--muted);
-  background-color: currentColor;
-  -webkit-mask: url('/mark.svg') 0 50% / 14px 14px space;
-  mask: url('/mark.svg') 0 50% / 14px 14px space;
-  opacity: 0.7;
+  border-top: 1px solid var(--capim);
+  width: 40%;
+  margin: 2.5em auto;
 }
 .prose :not(pre) > code {
   font-family: var(--mono);
   font-size: 0.82em;
-  background: var(--paper-raised);
-  padding: 0.12em 0.35em;
-  border-radius: 4px;
+  background: var(--papel-2);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
 }
 .prose pre {
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   line-height: 1.65;
-  padding: 1.1rem 1.25rem;
-  border-radius: 8px;
-  border: 1px solid var(--rule);
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--capim);
+  border-radius: 4px;
   overflow-x: auto;
-}
-.prose pre code {
-  font-family: inherit;
-}
-.prose img {
-  border-radius: 6px;
 }
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.95em;
+  font-size: 0.9em;
+}
+.prose th {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
 }
 .prose th,
 .prose td {
-  text-align: left;
-  padding: 0.5em 0.75em 0.5em 0;
-  border-bottom: 1px solid var(--rule);
+  padding: 0.45em 0.8em 0.45em 0;
+  border-bottom: 1px solid var(--capim);
 }
 
 /* Shiki dual theme */
 .astro-code {
-  background-color: var(--paper-raised) !important;
+  background-color: var(--papel-2) !important;
 }
-:root[data-theme='dark'] .astro-code,
-:root[data-theme='dark'] .astro-code span {
+:root[data-season='chuva'] .astro-code,
+:root[data-season='chuva'] .astro-code span {
   color: var(--shiki-dark) !important;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .astro-code,
-  :root:not([data-theme='light']) .astro-code span {
+  :root:not([data-season='seca']) .astro-code,
+  :root:not([data-season='seca']) .astro-code span {
     color: var(--shiki-dark) !important;
   }
 }
 
-/* Gentle entrance */
-@media (prefers-reduced-motion: no-preference) {
-  main > * {
-    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  main > *:nth-child(2) { animation-delay: 0.06s; }
-  main > *:nth-child(3) { animation-delay: 0.12s; }
-  main > *:nth-child(4) { animation-delay: 0.18s; }
-  main > *:nth-child(5) { animation-delay: 0.24s; }
+/* ============================================================ Sidenotes
+   Footnotes stay in the markup (screen readers read them in order).
+   Wide screens: copies float into the margin. Phones: tap the number. */
+.footnotes {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--capim);
+  font-size: 0.85em;
 }
-@keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+.footnotes h2 {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+[data-footnote-ref] {
+  font-family: var(--mono);
+  font-size: 0.7em;
+  text-decoration: none;
+  padding: 0 0.1em;
+}
+.sidenote {
+  display: none;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.sidenote-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  margin-right: 0.35em;
+  color: var(--terra);
+}
+.sidenote.is-open {
+  display: block;
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 2px solid var(--ouro);
+  background: var(--papel-2);
+}
+@media (min-width: 1100px) {
+  .with-margin .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    width: 15rem;
+    margin-right: -18rem;
+    margin-top: 0.3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .with-margin .footnotes {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+/* ============================================================ Motion */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================ Season weather
+   One-time drift of ipê petals (to Seca) or rain streaks (to Chuva). */
+.weather {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+}
+.weather i {
+  position: absolute;
+  top: -20px;
+  display: block;
+  animation: fall 0.7s cubic-bezier(0.4, 0, 0.7, 1) forwards;
+}
+.weather-petals i {
+  width: 10px;
+  height: 7px;
+  border-radius: 70% 10% 70% 10%;
+  background: var(--ipe);
+  rotate: var(--spin);
+}
+.weather-rain i {
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--tinta) 55%, transparent));
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 105vh);
+    opacity: 0.2;
+  }
 }

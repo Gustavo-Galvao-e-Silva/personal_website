@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Plate from '../components/plates/Plate.astro';
+import { t, l, type Lang } from '../i18n';
+import { getProjects, slugOf } from '../content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const projects = await getProjects(lang);
+const statuses = ['active', 'shipped', 'dormant'] as const;
+const present = statuses.filter((s) => projects.some((p) => p.data.status === s));
+---
+<Base lang={lang} title={t(lang, 'troop.title')} description={t(lang, 'troop.lede')}>
+  <div class="page">
+    <header class="head reveal">
+      <p class="label">{lang === 'pt' ? 'Índice de espécimes' : 'Specimen index'}</p>
+      <h1>{t(lang, 'troop.title')}</h1>
+      <p class="lede">{t(lang, 'troop.lede')}</p>
+    </header>
+
+    <ul class="chips" aria-label={t(lang, 'field.status')}>
+      <li><button class="chip" aria-pressed="true" data-filter="all">{t(lang, 'troop.all')}</button></li>
+      {present.map((s) => <li><button class="chip" aria-pressed="false" data-filter={s}>{t(lang, `status.${s}`)}</button></li>)}
+    </ul>
+
+    <ul class="specimens">
+      {projects.map((p, i) => (
+        <li data-status={p.data.status}>
+          <a class="card" href={l(lang, `/troop/${slugOf(p)}`)}>
+            <Plate animal={p.data.illustration} fig={i + 2} latin={p.data.binomial} common={p.data.animal} />
+            <h2>{p.data.name}</h2>
+            <p class="summary">{p.data.summary}</p>
+          </a>
+          <dl class="field-data">
+            <div><dt class="label">{t(lang, 'field.habitat')}</dt><dd>{p.data.habitat.join(', ')}</dd></div>
+            <div><dt class="label">{t(lang, 'field.status')}</dt><dd>{t(lang, `status.${p.data.status}`)}</dd></div>
+            {p.data.range && <div><dt class="label">{t(lang, 'field.range')}</dt><dd>{p.data.range}</dd></div>}
+          </dl>
+        </li>
+      ))}
+      {[1, 2].map(() => (
+        <li class="unsighted" data-status="none" aria-hidden="true">
+          <div class="card">
+            <Plate animal="unknown" caption={false} />
+            <h2>{t(lang, 'troop.unsighted')}</h2>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chips .chip')];
+  const items = [...document.querySelectorAll<HTMLElement>('.specimens > li')];
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      items.forEach((li) => (li.hidden = f !== 'all' && li.dataset.status !== f));
+    }),
+  );
+</script>
+
+<style>
+  .head { padding-top: 3rem; margin-bottom: 2.5rem; }
+  h1 { margin: 0.5rem 0 0; font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 400; }
+  .lede { margin: 1rem 0 0; }
+  .specimens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 2.5rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .card {
+    display: block;
+    padding: 1.25rem 1.25rem 1rem;
+    border: 1px solid var(--capim);
+    color: var(--tinta);
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+  a.card:hover { border-color: var(--muted); }
+  a.card:hover h2 { color: var(--terra); }
+  .card :global(.plate-art) { max-width: 15rem; margin: 0 auto; }
+  h2 { margin: 1rem 0 0; font-size: 1.5rem; font-weight: 500; }
+  .summary { margin: 0.4rem 0 0; color: var(--tinta-2); font-size: 0.98rem; }
+  .field-data {
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--capim);
+    border-top: 0;
+    background: var(--papel-2);
+    display: grid;
+    gap: 0.3rem;
+  }
+  .field-data div { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; }
+  .field-data dd { margin: 0; font-family: var(--mono); font-size: 0.8rem; }
+  .unsighted .card { border-style: dashed; }
+  .unsighted h2 { color: var(--muted); font-size: 1.1rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; text-align: center; }
+  .unsighted :global(.plate-art) { max-width: 10rem; opacity: 0.8; }
+</style>

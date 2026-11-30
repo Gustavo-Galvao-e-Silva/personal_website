@@ -1,0 +1,33 @@
+---
+// Panchi's animal: a chimpanzee, drawn as a bust. Binomial on the plate is invented.
+import { hairs } from './geom';
+const head = 'M150 64 C 196 64, 214 100, 212 140 C 210 186, 186 222, 150 222 C 114 222, 90 186, 88 140 C 86 100, 104 64, 150 64 Z';
+const face = 'M150 104 C 166 96, 186 100, 188 118 C 190 132, 182 140, 180 150 C 186 170, 178 200, 150 204 C 122 200, 114 170, 120 150 C 118 140, 110 132, 112 118 C 114 100, 134 96, 150 104 Z';
+const torso = 'M52 300 C 60 236, 100 210, 150 210 C 200 210, 240 236, 248 300 Z';
+const headHair = hairs(150, 140, 62, 80, 34, 0.84, 0.98, 4);
+---
+<svg viewBox="0 0 300 300" class="art">
+  <g class="ink">
+    <path d={torso} class="paper" />
+    <path d="M96 246 l6 10 M118 232 l4 10 M182 232 l-4 10 M204 246 l-6 10 M150 226 v10 M80 270 l5 9 M220 270 l-5 9" />
+    <ellipse cx="86" cy="142" rx="20" ry="26" class="paper" /><ellipse cx="214" cy="142" rx="20" ry="26" class="paper" />
+    <path d="M90 128 c -8 4, -8 22, 0 28 M210 128 c 8 4, 8 22, 0 28" />
+    <path d={head} class="paper" />
+    <path d={headHair} />
+    <path d="M140 68 l2 -8 M150 66 l0 -9 M160 68 l-2 -8" />
+    <path d={face} class="paper" />
+    <path d="M116 122 C 128 110, 144 112, 150 119 C 156 112, 172 110, 184 122" />
+    <circle cx="134" cy="131" r="3.6" class="pupil" /><circle cx="166" cy="131" r="3.6" class="pupil" />
+    <circle cx="135" cy="130" r=".9" class="glint" /><circle cx="167" cy="130" r=".9" class="glint" />
+    <path d="M126 140 q8 5 16 0 M158 140 q8 5 16 0" />
+    <path d="M145 140 C 142 150, 140 156, 142 160 M155 140 C 158 150, 160 156, 158 160" />
+    <path d="M143 162 h.1 M157 162 h.1" class="dots" />
+    <path d="M124 170 C 136 186, 164 186, 176 170" />
+    <path d="M132 188 C 142 194, 158 194, 168 188" />
+  </g>
+  <g class="wash">
+    <path d={torso} />
+    <ellipse cx="86" cy="142" rx="20" ry="26" /><ellipse cx="214" cy="142" rx="20" ry="26" />
+    <path d={head + face} fill-rule="evenodd" />
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+---
+// Callithrix penicillata, sagui-de-tufos-pretos. Crouched on a branch, head turned to the viewer.
+import { hairs } from './geom';
+const body = 'M106 168 C 98 140, 128 116, 176 118 C 216 120, 238 140, 232 168 Z';
+const tail = 'M228 150 C 256 160, 266 192, 256 222 C 250 242, 230 240, 234 224';
+const legF = 'M116 150 C 112 158, 112 166, 116 172';
+const legB = 'M212 140 C 222 152, 222 162, 214 172';
+const branch = 'M-6 171 C 70 166, 150 167, 220 165 C 260 164, 286 160, 306 156 L 306 164 C 284 170, 258 175, 220 176 C 150 178, 70 180, -6 188 Z';
+const headHair = hairs(98, 116, 27, 27, 11, 0.8, 0.95, 9);
+const fan = (x: number, y: number, dir: number) =>
+  [-62, -50, -38, -26, -14, -2].map((deg, i) => {
+    const a = ((dir < 0 ? 180 - deg : deg) * Math.PI) / 180;
+    const len = 15 + (i % 3) * 3;
+    return `M${x} ${y} q${(Math.cos(a) * len * 0.5).toFixed(1)} ${(-Math.sin(a) * len * 0.62).toFixed(1)} ${(Math.cos(a) * len).toFixed(1)} ${(-Math.sin(a) * len).toFixed(1)}`;
+  }).join('');
+const tufts = fan(77, 108, -1) + fan(119, 108, 1);
+---
+<svg viewBox="0 0 300 250" class="art">
+  <g class="ink">
+    <path d={tail} class="tube-out" /><path d={tail} class="tube-in" /><path d={tail} class="tube-rings" />
+    <path d={branch} class="paper" />
+    <path d="M40 171 l12 -.6 M150 170 l14 -.5 M250 165 l10 -.6" />
+    <path d={body} class="paper" />
+    <path d="M150 132 l4 8 M172 128 l3 9 M136 142 l5 7" />
+    <path d="M196 166 C 190 146, 206 134, 222 146" />
+    <path d={legB} class="tube-out" /><path d={legB} class="tube-in" />
+    <path d={legF} class="tube-out" /><path d={legF} class="tube-in" />
+    <path d="M108 172 c 2 -6, 14 -6, 15 0 M206 172 c 2 -6, 14 -6, 15 0" class="paper" />
+    <!-- ear tufts: brushes of dark hair -->
+    <path d={tufts} class="tuft-hair" />
+    <circle cx="98" cy="116" r="27" class="paper" />
+    <path d={headHair} />
+    <!-- white forehead blaze, outlined -->
+    <path d="M98 96 c -4 4, -4 9, 0 12 c 4 -3, 4 -8, 0 -12 Z" />
+    <circle cx="90" cy="118" r="3.6" class="pupil" /><circle cx="106" cy="118" r="3.6" class="pupil" />
+    <circle cx="91" cy="117" r=".9" class="glint" /><circle cx="107" cy="117" r=".9" class="glint" />
+    <path d="M95 128 q3 2 6 0 M93 134 q5 3 10 0" />
+  </g>
+  <g class="wash">
+    <path d={tail} class="wash-tube" />
+    <path d={body} />
+    <circle cx="98" cy="116" r="27" />
+  </g>
+</svg>

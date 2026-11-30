@@ -1,0 +1,81 @@
+---
+import Tamarin from './Tamarin.astro';
+import Sagui from './Sagui.astro';
+import Chimp from './Chimp.astro';
+import Unknown from './Unknown.astro';
+
+interface Props {
+  animal: 'tamarin' | 'sagui' | 'chimp' | 'unknown';
+  fig?: string | number;
+  latin?: string;
+  common?: string;
+  /** Short accessible description; omit to mark the art decorative. */
+  label?: string;
+  caption?: boolean;
+  class?: string;
+}
+const { animal, fig, latin, common, label, caption = true, class: cls } = Astro.props;
+const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, unknown: Unknown }[animal];
+---
+<figure class:list={['plate', `plate-${animal}`, cls]}>
+  <div class="plate-art" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+    <Art />
+  </div>
+  {caption && (latin || common) && (
+    <figcaption>
+      {fig !== undefined && <span class="fig">Fig. {fig}.</span>}{' '}
+      {latin && <i>{latin}</i>}{latin && common && ', '}{common}
+    </figcaption>
+  )}
+</figure>
+
+<style is:global>
+  .plate { margin: 0; }
+  .plate-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .plate figcaption {
+    margin-top: 0.6rem;
+    font-family: var(--display);
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .plate .fig {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Ink line-art */
+  .art .ink { fill: none; stroke: var(--tinta); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .art .ink .paper { fill: var(--papel); }
+  .art .ink .face { fill: var(--tinta); stroke: none; }
+  .art .ink .eye { fill: var(--papel); stroke: none; }
+  .art .ink .pupil { fill: var(--tinta); stroke: none; }
+  .art .ink .glint { fill: var(--papel); stroke: none; }
+  .art .ink .face-line { stroke: var(--papel); stroke-width: 1.4; }
+  .art .ink .dots { stroke-width: 2.6; }
+  .art .ink .tuft { fill: var(--tinta); }
+  .art .ink .leaf { fill: color-mix(in srgb, var(--mata) 30%, var(--papel)); }
+  /* Limbs and tails: a thick ink stroke with a thinner paper stroke on top = a 1.5px outlined tube */
+  .art .ink .tube-out { stroke-width: 12; }
+  .art .ink .tube-in { stroke: var(--papel); stroke-width: 9; }
+  .art .ink .tube-rings { stroke-width: 8.5; stroke-dasharray: 3 7; stroke-linecap: butt; opacity: 0.85; }
+
+  /* Flat gold wash, offset like a misregistered print */
+  .art .wash {
+    fill: var(--ouro);
+    stroke: none;
+    transform: translate(4px, 3px);
+    mix-blend-mode: var(--wash-blend);
+    opacity: 0.9;
+  }
+  .art .wash .wash-tube { fill: none; stroke: var(--ouro); stroke-width: 10; stroke-linecap: round; }
+
+  /* Not yet sighted */
+  .art.unknown g { fill: none; stroke: var(--capim); stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; }
+  .art.unknown text { font-family: var(--display); font-size: 40px; fill: var(--capim); }
+</style>
+<style is:global>
+  .art .ink .tuft-hair { stroke-width: 2.2; }
+</style>

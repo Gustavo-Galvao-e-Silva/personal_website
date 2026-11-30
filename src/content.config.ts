@@ -2,31 +2,36 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const writing = defineCollection({
-  loader: glob({ base: './src/content/writing', pattern: '**/*.{md,mdx}' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    updated: z.coerce.date().optional(),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-  }),
-});
-
+// Entries live in en/ and pt/ folders; the id is "<lang>/<slug>".
 const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
+  loader: glob({ base: './src/content/projects', pattern: '**/[^_]*.md' }),
   schema: z.object({
-    title: z.string(),
+    name: z.string(),
+    binomial: z.string(), // playful, invented Latin name
+    animal: z.string(), // common name of the animal, shown in the plate caption
+    illustration: z.enum(['tamarin', 'sagui', 'chimp']),
     summary: z.string(),
-    year: z.number(),
-    role: z.string().optional(),
-    stack: z.array(z.string()).default([]),
-    link: z.string().url().optional(),
-    repo: z.string().url().optional(),
-    featured: z.boolean().default(false),
+    status: z.enum(['active', 'shipped', 'dormant']),
+    habitat: z.array(z.string()), // the stack
+    range: z.string().optional(), // only real numbers, never placeholders
+    firstCommit: z.coerce.date().optional(),
+    date: z.coerce.date(), // last notable sighting (release, launch); used in "Recently observed"
+    links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
     order: z.number().default(0),
   }),
 });
 
-export const collections = { writing, projects };
+const notes = defineCollection({
+  loader: glob({ base: './src/content/notes', pattern: '**/[^_]*.md' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    project: z.string().optional(), // slug of a related project
+    translation: z.string().optional(), // slug of the same note in the other language
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, notes };

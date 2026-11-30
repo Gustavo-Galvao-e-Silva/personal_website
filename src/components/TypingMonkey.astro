@@ -1,0 +1,26 @@
+---
+// A nod to the infinite monkey theorem: types random letters, forever. Decorative.
+---
+<p class="typing mono" aria-hidden="true"><span class="out">qwfp arst zxcv</span><span class="caret">▍</span></p>
+
+<script>
+  const out = document.querySelector<HTMLElement>('.typing .out');
+  if (out && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const letters = 'abcdefghijklmnopqrstuvwxyz      ';
+    out.textContent = '';
+    setInterval(() => {
+      let s = (out.textContent ?? '') + letters[Math.floor(Math.random() * letters.length)];
+      if (s.length > 42) s = s.slice(-42);
+      out.textContent = s;
+    }, 180);
+  }
+</script>
+
+<style>
+  .typing { margin: 1rem 0 0; white-space: pre; overflow: hidden; opacity: 0.8; }
+  .caret { color: var(--ouro); }
+  @media (prefers-reduced-motion: no-preference) {
+    .caret { animation: blink 1s steps(1) infinite; }
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
