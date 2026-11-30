@@ -1,0 +1,54 @@
+---
+import { SITE, SOCIALS } from '../consts';
+import Mark from './Mark.astro';
+const year = new Date().getFullYear();
+---
+<footer class="wrap">
+  <div class="site-footer">
+  <div class="links meta">
+    <a href={`mailto:${SITE.email}`}>Email</a>
+    {SOCIALS.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label}</a>)}
+    <a href="/rss.xml">RSS</a>
+  </div>
+  <p class="sig meta">
+    <Mark size={14} />
+    <span>© {year} {SITE.name} · A <a href="/about#panchi-labs">Panchi Labs</a> production</span>
+  </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 6rem;
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+  }
+  .links a,
+  .sig a {
+    text-decoration: none;
+  }
+  .links a:hover,
+  .sig a:hover {
+    color: var(--accent);
+  }
+  .sig {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+  .sig :global(svg) {
+    color: var(--accent);
+    opacity: 0.8;
+  }
+</style>

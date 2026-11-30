@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+---
+<Base title="Not found">
+  <section class="lost">
+    <div class="swing" aria-hidden="true"><span class="vine"></span><Mark size={44} /></div>
+    <p class="eyebrow">404</p>
+    <h1>Missed the branch.</h1>
+    <p class="sub">This page doesn't exist. It may have moved, or it was never here.</p>
+    <p class="meta"><a href="/">← Swing back home</a></p>
+  </section>
+</Base>
+
+<style>
+  .lost { padding-top: 3rem; text-align: center; }
+  .swing {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--accent);
+    transform-origin: 50% 0;
+    margin-bottom: 1.5rem;
+  }
+  .vine { width: 1px; height: 48px; background: var(--muted); opacity: 0.6; }
+  @media (prefers-reduced-motion: no-preference) {
+    .swing { animation: swing 3.2s ease-in-out infinite; }
+  }
+  @keyframes swing {
+    0%, 100% { transform: rotate(9deg); }
+    50% { transform: rotate(-9deg); }
+  }
+  h1 {
+    margin: 0.5rem 0 0;
+    font-size: clamp(2rem, 6vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+  .sub { color: var(--ink-soft); }
+  a { text-decoration: none; }
+  a:hover { color: var(--accent); }
+</style>

@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { SITE } from '../consts';
+import { getPosts, getProjects, emphasize } from '../lib';
+
+const posts = (await getPosts()).slice(0, 5);
+const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+---
+<Base>
+  <section class="intro">
+    <h1 set:html={emphasize(SITE.tagline)} />
+    <p class="lede">
+      I design backend systems and ML infrastructure, the unglamorous parts that keep products fast and
+      models in production. I run <a href="/about#panchi-labs">Panchi Labs</a>, a small studio where I
+      build tools like <a href="/projects">Panchi and Sagui</a>.
+    </p>
+    <p class="meta now">
+      <span class="dot" aria-hidden="true"></span> Currently: building Sagui and writing about inference at scale.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2 class="section-head eyebrow">Writing <a href="/writing" class="meta">All →</a></h2>
+    <PostList posts={posts} />
+  </section>
+
+  <section class="block">
+    <h2 class="section-head eyebrow">Projects <a href="/projects" class="meta">All →</a></h2>
+    <ProjectList projects={projects} />
+  </section>
+</Base>
+
+<style>
+  .intro { padding-top: 3rem; padding-bottom: 1rem; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  h1 :global(em) { color: var(--accent); }
+  .lede {
+    margin: 1.5rem 0 0;
+    color: var(--ink-soft);
+    max-width: 34rem;
+  }
+  .now {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .block { margin-top: 4.5rem; }
+</style>

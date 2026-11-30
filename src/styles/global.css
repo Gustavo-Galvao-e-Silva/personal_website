@@ -1,0 +1,291 @@
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* ---------- Tokens ----------
+   Palette: paper + ink, with a canopy-green accent and a
+   banana-cream highlight — a quiet nod to Panchi Labs. */
+:root {
+  --paper: #f7f4ec;
+  --paper-raised: #eeeadf;
+  --ink: #1a1c17;
+  --ink-soft: #43463d;
+  --muted: #777a6d;
+  --rule: #e0ddcf;
+  --accent: #2f5d3a;
+  --banana: #f3e4a3;
+  --selection: #f3e4a3;
+
+  --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --measure: 40rem;
+  --gutter: clamp(1rem, 5vw, 2rem);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #131512;
+    --paper-raised: #1b1e19;
+    --ink: #e9e7dc;
+    --ink-soft: #c2c1b3;
+    --muted: #8a8c7e;
+    --rule: #2a2e27;
+    --accent: #8fc49a;
+    --banana: #e6cf6e;
+    --selection: #3d3a1f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #131512;
+  --paper-raised: #1b1e19;
+  --ink: #e9e7dc;
+  --ink-soft: #c2c1b3;
+  --muted: #8a8c7e;
+  --rule: #2a2e27;
+  --accent: #8fc49a;
+  --banana: #e6cf6e;
+  --selection: #3d3a1f;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+main {
+  flex: 1;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.meta {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Section heading with a hairline running to the edge */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+}
+.section-head::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--rule);
+  transform: translateY(-0.2em);
+}
+.section-head a {
+  order: 2;
+  text-decoration: none;
+}
+.section-head a:hover {
+  color: var(--accent);
+}
+
+/* Banana highlighter — use <mark> in prose */
+mark {
+  background: linear-gradient(transparent 55%, var(--banana) 55%);
+  color: inherit;
+  padding: 0 0.1em;
+}
+
+/* ---------- Prose ---------- */
+.prose {
+  color: var(--ink-soft);
+}
+.prose > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.prose > * + * {
+  margin-top: 1.25em;
+}
+.prose h2,
+.prose h3 {
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-top: 2.25em;
+}
+.prose h2 {
+  font-size: 1.5rem;
+}
+.prose h3 {
+  font-size: 1.2rem;
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.6em;
+}
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose li::marker {
+  color: var(--muted);
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.25em;
+  border-left: 2px solid var(--accent);
+  font-style: italic;
+  color: var(--ink);
+}
+/* Section break: three tiny monkey marks instead of an asterism */
+.prose hr {
+  border: 0;
+  height: 14px;
+  margin: 2.75em auto;
+  width: 50px;
+  color: var(--muted);
+  background-color: currentColor;
+  -webkit-mask: url('/mark.svg') 0 50% / 14px 14px space;
+  mask: url('/mark.svg') 0 50% / 14px 14px space;
+  opacity: 0.7;
+}
+.prose :not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  background: var(--paper-raised);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+.prose pre {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  padding: 1.1rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  overflow-x: auto;
+}
+.prose pre code {
+  font-family: inherit;
+}
+.prose img {
+  border-radius: 6px;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.5em 0.75em 0.5em 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Shiki dual theme */
+.astro-code {
+  background-color: var(--paper-raised) !important;
+}
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark) !important;
+  }
+}
+
+/* Gentle entrance */
+@media (prefers-reduced-motion: no-preference) {
+  main > * {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  main > *:nth-child(2) { animation-delay: 0.06s; }
+  main > *:nth-child(3) { animation-delay: 0.12s; }
+  main > *:nth-child(4) { animation-delay: 0.18s; }
+  main > *:nth-child(5) { animation-delay: 0.24s; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

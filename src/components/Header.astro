@@ -1,0 +1,98 @@
+---
+import { NAV, SITE } from '../consts';
+import Mark from './Mark.astro';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<header class="wrap site-header">
+  <a href="/" class="brand" aria-label={`${SITE.name}, home`}>
+    <Mark size={22} class="brand-mark" />
+    <span>{SITE.name}</span>
+  </a>
+  <nav aria-label="Main">
+    {NAV.map((item) => (
+      <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+    ))}
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<script>
+  const btn = document.querySelector('.theme-toggle');
+  btn?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const current =
+      root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = current === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+  });
+</script>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .brand :global(.brand-mark) {
+    color: var(--accent);
+    transform-origin: 50% 90%;
+    transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  /* A little head-tilt on hover — the monkey is curious. */
+  .brand:hover :global(.brand-mark) {
+    transform: rotate(-12deg);
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .theme-toggle:hover {
+    color: var(--ink);
+    background: var(--paper-raised);
+  }
+  @media (max-width: 480px) {
+    .brand span { display: none; }
+    nav { gap: 1rem; }
+  }
+</style>

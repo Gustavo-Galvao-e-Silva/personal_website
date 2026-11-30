@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { SITE, SOCIALS } from '../consts';
+---
+<Base title="About" description={`About ${SITE.name}.`}>
+  <article class="page">
+    <p class="eyebrow">About</p>
+    <h1>Hi, I'm {SITE.name.split(' ')[0]}.</h1>
+
+    <div class="prose">
+      <p>
+        I'm a software engineer focused on <strong>backend systems</strong> and <strong>machine learning
+        infrastructure</strong>: data pipelines, serving stacks, and the distributed plumbing that turns a
+        promising notebook into something people can rely on.
+      </p>
+      <p>
+        I care about systems that are <mark>boring in the best way</mark>. They're predictable under load,
+        easy to reason about, and kind to the engineer who gets paged at 3 a.m. Most of my work comes down
+        to taking something complicated and making it feel simple.
+      </p>
+
+      <h2>What I work on</h2>
+      <ul>
+        <li>Distributed systems, queues, and storage. The parts that have to be right.</li>
+        <li>Model serving, inference performance, and evaluation pipelines.</li>
+        <li>Developer tooling that removes a whole category of mistakes.</li>
+      </ul>
+
+      <h2 id="panchi-labs">Panchi Labs</h2>
+      <p>
+        Panchi Labs is my independent studio, the name on my side projects and the place where I try
+        ideas before they're ready for anyone else. Everything there is named after a monkey. Monkeys are
+        curious, nimble, and much smarter than they let on, which is roughly the bar I hold my tools to.
+      </p>
+      <p>
+        <a href="/projects">Panchi</a> came first. <a href="/projects">Sagui</a>, named after the small,
+        quick marmoset, came next. There will be more of the troop.
+      </p>
+
+      <h2>Elsewhere</h2>
+      <p>
+        The best way to reach me is <a href={`mailto:${SITE.email}`}>email</a>. You can also find me on
+        {SOCIALS.map((s, i) => (
+          <>{i > 0 && (i === SOCIALS.length - 1 ? ' and ' : ', ')}<a href={s.href} rel="me noopener" target="_blank">{s.label}</a></>
+        ))}.
+      </p>
+    </div>
+
+    <p class="sign meta"><Mark size={16} /> {SITE.location}</p>
+  </article>
+</Base>
+
+<style>
+  .page { padding-top: 2rem; }
+  h1 {
+    margin: 0.5rem 0 2rem;
+    font-size: clamp(2rem, 6vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .sign {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 3rem;
+  }
+  .sign :global(svg) { color: var(--accent); }
+</style>
