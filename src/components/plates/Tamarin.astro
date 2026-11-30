@@ -10,37 +10,49 @@ const armL = 'M131 166 C 118 194, 114 224, 122 252';
 const armR = 'M169 166 C 182 194, 186 224, 178 252';
 const branch = 'M-6 259 C 50 254, 110 251, 170 251 C 220 251, 262 246, 306 238 L 306 246 C 264 254, 222 261, 170 262 C 110 263, 50 270, -6 280 Z';
 ---
-<svg viewBox="0 0 300 340" class="art">
+<svg viewBox="0 0 300 340" class="art critter tamarin">
+  <!-- Idle animations (classes c-*) live in Plate.astro and only run without prefers-reduced-motion. -->
   <g class="ink">
     <!-- tail hangs behind the branch -->
-    <path d={tail} class="tube-out" /><path d={tail} class="tube-in" />
+    <g class="c-tail"><path d={tail} class="tube-out" /><path d={tail} class="tube-in" /></g>
     <path d={branch} class="paper" />
     <path d="M22 262 c 8 -1, 14 -1, 22 -2 M88 258 c 10 -1, 18 -1, 26 -1 M214 255 c 8 0, 12 -1, 18 -2 M262 249 l9 -1.4" />
     <ellipse cx="62" cy="262.5" rx="6" ry="2.6" />
-    <path d="M246 249 C 258 230, 270 222, 294 214" />
-    <path d="M262 232 c 8 -14, 20 -16, 26 -12 c -4 10, -14 16, -26 12 Z M276 220 c 2 -14, 10 -20, 18 -20 c 0 10, -8 18, -18 20 Z" class="leaf" />
+    <g class="c-twig">
+      <path d="M246 249 C 258 230, 270 222, 294 214" />
+      <path d="M262 232 c 8 -14, 20 -16, 26 -12 c -4 10, -14 16, -26 12 Z M276 220 c 2 -14, 10 -20, 18 -20 c 0 10, -8 18, -18 20 Z" class="leaf" />
+    </g>
     <path d={body} class="paper" />
     <path d="M126 200 l6 8 M170 198 l-5 9 M140 228 l4 7 M162 230 l-3 7 M150 186 l1 8" />
     <path d={armL} class="tube-out" /><path d={armL} class="tube-in" />
     <path d={armR} class="tube-out" /><path d={armR} class="tube-in" />
     <path d="M114 254 c 0 -8, 14 -9, 16 -1 M170 253 c 2 -8, 16 -7, 16 1" class="paper" />
     <path d="M118 254 v3 M123 254 v3.5 M174 254 v3.5 M179 254 v3" />
-    <path d={mane} class="paper" />
-    <path d={maneHair} />
-    <!-- face: small, rounded and dark, tapering to a short muzzle (after a photo of the real animal) -->
-    <path d="M150 92 C 164 92, 171 100, 171 109 C 171 118, 165 122, 162 128 C 160 135, 156 140, 150 140 C 144 140, 140 135, 138 128 C 135 122, 129 118, 129 109 C 129 100, 136 92, 150 92 Z" class="face" />
-    <!-- big eyes, glancing up -->
-    <circle cx="141" cy="107" r="4.8" class="eye" /><circle cx="159" cy="107" r="4.8" class="eye" />
-    <circle cx="141.6" cy="106" r="3" class="pupil" /><circle cx="158.4" cy="106" r="3" class="pupil" />
-    <circle cx="140.7" cy="105" r="1" class="glint" /><circle cx="157.5" cy="105" r="1" class="glint" />
-    <!-- small nose and a little pout -->
-    <path d="M147.5 123 q-.6 1.4 -2 1.8 M152.5 123 q.6 1.4 2 1.8" class="face-line" />
-    <path d="M146.5 132.5 q3.5 2 7 0" class="face-line" />
+    <g class="c-head">
+      <path d={mane} class="paper" />
+      <path d={maneHair} />
+      <g class="c-face">
+        <!-- face: small, rounded and dark, tapering to a short muzzle (after a photo of the real animal) -->
+        <path d="M150 92 C 164 92, 171 100, 171 109 C 171 118, 165 122, 162 128 C 160 135, 156 140, 150 140 C 144 140, 140 135, 138 128 C 135 122, 129 118, 129 109 C 129 100, 136 92, 150 92 Z" class="face" />
+        <!-- big eyes, glancing up -->
+        <g class="c-blink">
+          <circle cx="141" cy="107" r="4.8" class="eye" /><circle cx="159" cy="107" r="4.8" class="eye" />
+          <circle cx="141.6" cy="106" r="3" class="pupil" /><circle cx="158.4" cy="106" r="3" class="pupil" />
+          <circle cx="140.7" cy="105" r="1" class="glint" /><circle cx="157.5" cy="105" r="1" class="glint" />
+        </g>
+        <!-- small nose and a little pout -->
+        <path d="M147.5 123 q-.6 1.4 -2 1.8 M152.5 123 q.6 1.4 2 1.8" class="face-line" />
+        <path d="M146.5 132.5 q3.5 2 7 0" class="face-line" />
+      </g>
+    </g>
+    <!-- leaves that come loose from the twig now and then -->
+    <path d="M268 228 c 2 -5, 7 -6, 10 -4 c -2 5, -7 7, -10 4 Z" class="leaf c-fall c-fall-1" />
+    <path d="M282 218 c 2 -5, 7 -6, 10 -4 c -2 5, -7 7, -10 4 Z" class="leaf c-fall c-fall-2" />
   </g>
   <g class="wash">
-    <path d={tail} class="wash-tube" />
+    <g class="c-tail"><path d={tail} class="wash-tube" /></g>
     <path d={body} />
     <path d={armL} class="wash-tube" /><path d={armR} class="wash-tube" />
-    <path d={mane} />
+    <g class="c-head"><path d={mane} /></g>
   </g>
 </svg>

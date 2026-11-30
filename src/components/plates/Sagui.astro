@@ -37,39 +37,50 @@ const pencil = (x: number, y: number, dir: number) =>
   ).join('');
 const tufts = pencil(72, 98, -1) + pencil(124, 98, 1);
 ---
-<svg viewBox="0 0 300 250" class="art">
+<svg viewBox="0 0 300 250" class="art critter sagui">
+  <!-- Idle animations (classes c-*) live in Plate.astro and only run without prefers-reduced-motion. -->
   <g class="ink">
-    <path d={tail} class="tube-out" /><path d={tail} class="tube-in" /><path d={tail} class="tube-rings" />
+    <g class="c-tail"><path d={tail} class="tube-out" /><path d={tail} class="tube-in" /><path d={tail} class="tube-rings" /></g>
     <path d={branch} class="paper" />
     <path d="M40 171 l12 -.6 M150 170 l14 -.5 M250 165 l10 -.6" />
     <path d={body} class="paper" />
     <path d="M150 132 l4 8 M172 128 l3 9 M136 142 l5 7" />
     <path d="M196 166 C 190 146, 206 134, 222 146" />
     <path d={legB} class="tube-out" /><path d={legB} class="tube-in" />
-    <path d={legF} class="tube-out" /><path d={legF} class="tube-in" />
-    <path d="M108 172 c 2 -6, 14 -6, 15 0 M206 172 c 2 -6, 14 -6, 15 0" class="paper" />
-    <!-- ear tufts: thin dark wisps hanging behind the ears -->
-    <path d={tufts} class="tuft-wisp" />
-    <path d={ears} class="paper" />
-    <path d={head} class="paper" />
-    <path d={crownHair} />
-    <!-- greyish face mask and the white forehead blaze -->
-    <path d={face()} class="paper" />
-    <path d={blaze()} class="blaze" />
-    <!-- cartoon eyes: solid ink dots with a glint -->
-    <circle cx="91" cy="117" r="3.6" class="pupil" /><circle cx="105" cy="117" r="3.6" class="pupil" />
-    <circle cx="92" cy="116" r=".9" class="glint" /><circle cx="106" cy="116" r=".9" class="glint" />
-    <!-- small muzzle -->
-    <path d="M95.5 126 q2.5 -1.6 5 0 q-.6 2.6 -2.5 2.6 q-1.9 0 -2.5 -2.6 Z" class="pupil" />
-    <path d="M94 132.5 q4 2.4 8 0" />
+    <path d="M206 172 c 2 -6, 14 -6, 15 0" class="paper" />
+    <!-- front leg: now and then it comes up to scratch the chin -->
+    <g class="c-scratch">
+      <path d={legF} class="tube-out" /><path d={legF} class="tube-in" />
+      <path d="M108 172 c 2 -6, 14 -6, 15 0" class="paper" />
+    </g>
+    <g class="c-head">
+      <!-- ear tufts: thin dark wisps hanging behind the ears -->
+      <path d={tufts} class="tuft-wisp" />
+      <path d={ears} class="paper" />
+      <path d={head} class="paper" />
+      <path d={crownHair} />
+      <!-- greyish face mask and the white forehead blaze -->
+      <path d={face()} class="paper" />
+      <path d={blaze()} class="blaze" />
+      <!-- cartoon eyes: solid ink dots with a glint -->
+      <g class="c-blink">
+        <circle cx="91" cy="117" r="3.6" class="pupil" /><circle cx="105" cy="117" r="3.6" class="pupil" />
+        <circle cx="92" cy="116" r=".9" class="glint" /><circle cx="106" cy="116" r=".9" class="glint" />
+      </g>
+      <!-- small muzzle -->
+      <path d="M95.5 126 q2.5 -1.6 5 0 q-.6 2.6 -2.5 2.6 q-1.9 0 -2.5 -2.6 Z" class="pupil" />
+      <path d="M94 132.5 q4 2.4 8 0" />
+    </g>
   </g>
   <g class="wash">
-    <path d={tail} class="wash-tube sagui-tail" />
+    <g class="c-tail"><path d={tail} class="wash-tube sagui-tail" /></g>
     <path d={body} class="sagui-fur" />
-    <!-- cut-outs are shifted by (-4, -3) to cancel the wash's offset, so they line up with the ink -->
-    <path d={ears} class="sagui-head" />
-    <path class="sagui-head" fill-rule="evenodd" d={`${head} ${face(-4, -3)}`} />
-    <!-- light wash on the face mask; the blaze stays bare paper -->
-    <path class="sagui-face" fill-rule="evenodd" d={`${face(-4, -3)} ${blaze(-4, -3)}`} />
+    <g class="c-head">
+      <!-- cut-outs are shifted by (-4, -3) to cancel the wash's offset, so they line up with the ink -->
+      <path d={ears} class="sagui-head" />
+      <path class="sagui-head" fill-rule="evenodd" d={`${head} ${face(-4, -3)}`} />
+      <!-- light wash on the face mask; the blaze stays bare paper -->
+      <path class="sagui-face" fill-rule="evenodd" d={`${face(-4, -3)} ${blaze(-4, -3)}`} />
+    </g>
   </g>
 </svg>

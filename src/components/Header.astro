@@ -86,33 +86,115 @@ const switchHref = altHref === undefined ? l(other, here) : altHref;
   });
 
   // ---- The travelling sagui ----------------------------------------------
-  // Sits above the hovered nav label and hops between labels. Off on phones and
-  // for reduced motion (CSS hides it there).
+  // Sits above the hovered (or current) nav label and jumps between labels in
+  // an arc: crouch, leap, land with a squash, facing the way it jumps. When you
+  // follow a nav link it remembers where it sat, so on the next page it jumps
+  // from there instead of appearing on the new label. Hidden on phones and for
+  // reduced motion (CSS).
   const nav = document.querySelector<HTMLElement>('.nav');
   const sagui = nav?.querySelector<SVGElement>('.traveller');
   if (nav && sagui) {
     const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
     const home = links.find((a) => a.getAttribute('aria-current') === 'page');
-    let last = -1;
-    const sitOn = (a: HTMLAnchorElement | undefined, hop = true) => {
-      if (!a) { sagui.classList.remove('visible'); return; }
-      const x = a.offsetLeft + a.offsetWidth / 2 - 14;
-      sagui.style.setProperty('--x', `${x}px`);
-      sagui.classList.add('visible');
-      const idx = links.indexOf(a);
-      if (hop && idx !== last && last !== -1) {
-        sagui.classList.remove('hop');
-        void sagui.getBoundingClientRect();
-        sagui.classList.add('hop');
-      }
-      last = idx;
+    const W = 28; // rendered width of the sagui
+    const KEY = 'sagui-x';
+    let x = 0; // where it is sitting (px from the nav's left edge)
+    let facing = 1; // 1 = looking left (as drawn), -1 = mirrored, looking right
+    let visible = false;
+    let anim: Animation | null = null;
+
+    const spot = (a: HTMLAnchorElement) => a.offsetLeft + a.offsetWidth / 2 - W / 2;
+    const pose = (px: number, py = 0, sx = 1, sy = 1) =>
+      `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${(facing * sx).toFixed(3)}, ${sy.toFixed(3)})`;
+    const place = (px: number) => { x = px; sagui.style.transform = pose(px); };
+    // Where it is right now, even halfway through a jump
+    const liveX = () => {
+      if (!anim) return x;
+      const r = sagui.getBoundingClientRect();
+      return r.left + r.width / 2 - nav.getBoundingClientRect().left - W / 2;
     };
+    const run = (frames: Keyframe[], duration: number, endX: number) => {
+      anim?.cancel();
+      anim = sagui.animate(frames, { duration, easing: 'linear' });
+      x = endX;
+      anim.onfinish = () => { place(endX); anim = null; };
+    };
+
+    const show = (px: number) => {
+      // Drop in from just above, with a little landing squash
+      place(px);
+      sagui.classList.add('visible');
+      visible = true;
+      if (reduce.matches) return;
+      run([
+        { transform: pose(px, -10), opacity: 0 },
+        { transform: pose(px, 0, 1.12, 0.82), opacity: 1, offset: 0.6 },
+        { transform: pose(px), opacity: 1 },
+      ], 320, px);
+    };
+
+    const jumpTo = (to: number) => {
+      const from = liveX();
+      const dist = Math.abs(to - from);
+      if (dist < 2 || reduce.matches) { anim?.cancel(); anim = null; place(to); return; }
+      facing = to > from ? -1 : 1;
+      // Apex height: higher for longer jumps, but never off the top of the screen
+      const room = sagui.getBoundingClientRect().top - 2;
+      const h = Math.max(4, Math.min(16, 8 + dist * 0.08, room));
+      const duration = Math.min(720, 380 + dist * 0.9);
+      const frames: Keyframe[] = [
+        { transform: pose(from), offset: 0 },
+        { transform: pose(from, 1.5, 1.12, 0.8), offset: 0.16 }, // crouch
+      ];
+      const steps = 8; // flight: a parabola from take-off to landing
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const stretch = 1 + 0.12 * Math.sin(Math.PI * t);
+        frames.push({
+          transform: pose(from + (to - from) * t, -4 * h * t * (1 - t), 1 / stretch, stretch),
+          offset: 0.2 + 0.62 * t,
+        });
+      }
+      frames.push({ transform: pose(to, 1.5, 1.15, 0.8), offset: 0.9 }); // land
+      frames.push({ transform: pose(to), offset: 1 });
+      run(frames, duration, to);
+    };
+
+    const sitOn = (a: HTMLAnchorElement | undefined) => {
+      if (!a) {
+        anim?.cancel(); anim = null;
+        sagui.classList.remove('visible');
+        visible = false;
+        return;
+      }
+      if (visible) jumpTo(spot(a));
+      else show(spot(a));
+    };
+
     links.forEach((a) => {
       a.addEventListener('mouseenter', () => sitOn(a));
       a.addEventListener('focus', () => sitOn(a));
+      // Remember where it sits, so the next page can continue the jump
+      a.addEventListener('click', () => {
+        try { sessionStorage.setItem(KEY, String(visible ? liveX() : spot(a))); } catch {}
+      });
     });
-    nav.addEventListener('mouseleave', () => (home ? sitOn(home) : sitOn(undefined)));
-    requestAnimationFrame(() => sitOn(home, false));
+    nav.addEventListener('mouseleave', () => sitOn(home));
+
+    requestAnimationFrame(() => {
+      let from: number | null = null;
+      try {
+        const saved = sessionStorage.getItem(KEY);
+        sessionStorage.removeItem(KEY);
+        if (saved !== null && !Number.isNaN(+saved)) from = +saved;
+      } catch {}
+      if (!home) return;
+      if (from === null || reduce.matches) { place(spot(home)); sagui.classList.add('visible'); visible = true; return; }
+      place(from);
+      sagui.classList.add('visible');
+      visible = true;
+      setTimeout(() => { if (!anim) jumpTo(spot(home)); }, 120);
+    });
   }
 </script>
 
@@ -207,20 +289,15 @@ const switchHref = altHref === undefined ? l(other, here) : altHref;
   .nav :global(.traveller) {
     position: absolute;
     left: 0;
-    top: -22px;
+    top: -17px; /* body rests on the label; the tail hangs past it */
     width: 28px;
     pointer-events: none;
     opacity: 0;
-    transform: translateX(var(--x, 0));
-    transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1), opacity 0.3s ease;
+    transform-origin: 50% 100%; /* squash and stretch from the feet */
+    transition: opacity 0.25s ease;
+    will-change: transform;
   }
   .nav :global(.traveller.visible) { opacity: 1; }
-  .nav :global(.traveller.hop) { animation: hop 0.45s ease-out; }
-  @keyframes hop {
-    0% { translate: 0 0; }
-    45% { translate: 0 -9px; }
-    100% { translate: 0 0; }
-  }
   .bar { position: relative; }
   @media (max-width: 760px), (prefers-reduced-motion: reduce) {
     .nav :global(.traveller) { display: none; }
