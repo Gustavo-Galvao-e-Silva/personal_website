@@ -19,7 +19,7 @@ const related = (await getNotes(lang)).filter((n) => n.data.project === slug);
   <article class="page" data-pagefind-body>
     <span hidden data-pagefind-meta={`type:${t(lang, 'type.project')}`}></span>
     <header class="head reveal">
-      <Plate animal={d.illustration} image={d.logo ?? d.icon} imageDark={d.logo ? d.logoDark : d.iconDark} fig={fig} latin={d.binomial} common={d.animal}
+      <Plate animal={d.illustration ?? 'unknown'} image={d.logo ?? d.icon} imageDark={d.logo ? d.logoDark : d.iconDark} fig={fig} latin={d.binomial} common={d.animal}
         label={d.logo || d.icon ? (lang === 'pt' ? `Logo do ${d.name}` : `${d.name} logo`) : (lang === 'pt' ? `Ilustração: ${d.animal}` : `Illustration: ${d.animal}`)} />
       <div>
         <p class="label"><a href={l(lang, '/troop')}>{t(lang, 'troop.title')}</a> / {lang === 'pt' ? 'Espécime' : 'Specimen'}</p>

@@ -27,7 +27,7 @@ const present = statuses.filter((s) => projects.some((p) => p.data.status === s)
       {projects.map((p, i) => (
         <li data-status={p.data.status}>
           <a class="card" href={l(lang, `/troop/${slugOf(p)}`)}>
-            <Plate animal={p.data.illustration} image={p.data.icon} imageDark={p.data.iconDark} fig={i + 2} latin={p.data.binomial} common={p.data.animal}
+            <Plate animal={p.data.illustration ?? 'unknown'} image={p.data.icon} imageDark={p.data.iconDark} fig={i + 2} latin={p.data.binomial} common={p.data.animal}
               label={p.data.icon ? `${p.data.name} logo` : undefined} />
             <h2>{p.data.name}</h2>
             <p class="summary">{p.data.summary}</p>

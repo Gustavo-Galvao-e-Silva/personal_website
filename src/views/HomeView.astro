@@ -61,7 +61,7 @@ const recent = [
       {projects.map((p) => (
         <li>
           <a href={l(lang, `/troop/${slugOf(p)}`)} aria-label={p.data.name}>
-            <Plate animal={p.data.illustration} image={p.data.icon} imageDark={p.data.iconDark} caption={false} />
+            <Plate animal={p.data.illustration ?? 'unknown'} image={p.data.icon} imageDark={p.data.iconDark} caption={false} />
             <span class="name">{p.data.name}</span>
           </a>
         </li>
