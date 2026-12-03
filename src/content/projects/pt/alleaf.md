@@ -15,24 +15,24 @@ order: 2
 
 ## Como funciona
 
-O Alleaf é um projeto de hackathon que ficou em primeiro lugar geral no Hackalytics 2026. Um sensor de frequência cardíaca no pulso lê seus BPM. Quando eles começam a parecer de estresse, o app faz duas coisas ao mesmo tempo. Ele manda vibrações alternadas entre esquerda e direita, uma técnica emprestada da terapia EMDR. Ele também inicia um agente em LangChain, que faz uma conversa curta e escolhe um exercício de mindfulness de acordo com o seu nível de estresse.
+O Alleaf foi um projeto de hackathon que levou o primeiro lugar geral no Hackalytics 2026. Um sensor no pulso mede seus batimentos. Quando eles começam a indicar estresse, o app faz duas coisas ao mesmo tempo: manda vibrações alternadas entre esquerda e direita, uma técnica emprestada da terapia EMDR, e chama um agente em LangChain que puxa uma conversa curta e escolhe um exercício de mindfulness de acordo com o seu nível de estresse.
 
-Eu construí o modelo de estresse. Ele foi treinado com o [dataset público WESAD](https://ubi29.informatik.uni-siegen.de/usi/data_wesad.html). Cortei o ECG de peito de cada participante em janelas de 45 segundos, mantive as marcadas como repouso ou estresse e extraí de cada janela atributos de frequência cardíaca e de variabilidade da frequência cardíaca. Esses atributos alimentaram uma regressão logística, que testei com três participantes que o modelo nunca viu no treino.
+Minha parte foi o modelo de estresse, treinado com o [dataset público WESAD](https://ubi29.informatik.uni-siegen.de/usi/data_wesad.html). Cortei o ECG de peito de cada participante em janelas de 45 segundos, fiquei só com as marcadas como repouso ou estresse e tirei de cada uma atributos de frequência cardíaca e de variabilidade da frequência cardíaca. Com isso treinei uma regressão logística, que testei em três participantes que o modelo nunca tinha visto.
 
-No wearable, o app primeiro registra seus batimentos em repouso. Depois disso, o modelo recebe seus números atuais e o quanto eles se afastaram dos de repouso:
+No wearable, o app primeiro grava seus batimentos em repouso. A partir daí, o modelo recebe os números atuais e o quanto eles se afastaram do repouso:
 
 ```python
 hr_delta = current["mean_hr"] - baseline["mean_hr"]
 rmssd_delta = current["rmssd"] - baseline["rmssd"]
 ```
 
-Um salto na frequência cardíaca significa coisas diferentes para cada pessoa, então comparar você com você mesmo deixou o modelo bem mais útil do que só os números brutos.
+O mesmo salto nos batimentos quer dizer coisas diferentes pra cada pessoa, então comparar você com você mesmo deixou o modelo bem mais útil do que olhar só os números brutos.
 
 ## Onde está agora
 
 |               |                                                  |
 | ------------- | ------------------------------------------------ |
-| Feito no      | Hackalytics 2026, em um fim de semana            |
+| Feito em      | Um fim de semana, no Hackalytics 2026            |
 | Resultado     | Primeiro lugar geral                             |
 | Equipe        | 4 pessoas: frontend, backend, hardware e ML      |
 | Minha parte   | O modelo de detecção de estresse                 |

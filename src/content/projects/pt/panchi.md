@@ -6,7 +6,7 @@ icon: ../../../assets/panchi/icon.png
 logo: ../../../assets/panchi/logo.png
 iconDark: ../../../assets/panchi/icon-dark.png
 logoDark: ../../../assets/panchi/logo-dark.png
-summary: Uma biblioteca de álgebra linear em Python para estudantes, com números simbólicos exatos e visualizações animadas.
+summary: Uma biblioteca de álgebra linear em Python feita pra estudantes, com números simbólicos exatos e visualizações animadas.
 status: active
 habitat: [Python, Manim, Matplotlib]
 range: mais de 400 estudantes
@@ -20,9 +20,9 @@ order: 1
 
 ## Como funciona
 
-O panchi oferece os tipos `Matrix` e `Vector`, que se comportam como no quadro. Os valores podem continuar exatos: números simbólicos como `QuadraticNumber` mantêm uma raiz quadrada como raiz quadrada, em vez de virar um decimal comprido.
+O panchi traz os tipos `Matrix` e `Vector`, que funcionam do jeito que você vê no quadro. As contas podem continuar exatas: números simbólicos como `QuadraticNumber` deixam uma raiz quadrada como raiz quadrada, em vez de virar um decimal enorme.
 
-O módulo de visualização desenha o que uma matriz faz com o plano. Eu uso para fazer as animações das sessões PLUS de MATH 1554 que conduzo na Georgia Tech:
+O módulo de visualização mostra o que uma matriz faz com o plano. É com ele que eu faço as animações das sessões PLUS de MATH 1554 que dou na Georgia Tech:
 
 ```python
 import panchi as pan
@@ -34,9 +34,9 @@ Animator2D(backend="manim", quality="high").animate_transform(
 )
 ```
 
-Essa matriz tem posto 1, então a animação mostra o plano inteiro colapsando sobre uma única reta.
+Essa matriz tem posto 1, então a animação mostra o plano inteiro achatando numa única reta.
 
-Instale com `pip install "panchi[manim]"`, ou só `pip install panchi`, sem o backend de animação do Manim.
+Pra instalar: `pip install "panchi[manim]"`, ou só `pip install panchi` se você não precisa das animações do Manim.
 
 ## Onde está agora
 

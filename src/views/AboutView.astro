@@ -22,10 +22,10 @@ const profile = {
   pt: {
     common: "Gus, Guga",
     scientific: "Gustavo Galvão e Silva",
-    range: "Nativo de Goiânia, Goiás. Atualmente encontrado em Atlanta, Geórgia",
+    range: "Nativo de Goiânia, Goiás. Hoje avistado em Atlanta, Geórgia",
     habitat: "Campus da Georgia Tech, parques e ruas de Atlanta",
-    behaviour: "Constrói coisas, lê deitado na cama, perambula pela cidade",
-    status: "Procurando estágios para o verão de 2027",
+    behaviour: "Cria coisas, lê deitado na cama, bate perna pela cidade",
+    status: "Procurando estágio pro verão de 2027",
   },
 }[lang];
 ---
@@ -77,7 +77,7 @@ const profile = {
         </>
       ) : (
         <>
-          <p>Cresci em Goiânia, no cerrado, onde os saguis moram nas árvores da cidade. Hoje estou na Georgia Tech, e a maior parte do meu tempo vai para a álgebra linear: ensinando nas sessões PLUS e construindo o <a href={l(lang, '/troop/panchi')}>panchi</a>, uma biblioteca em Python que mostra o que a álgebra linear realmente está fazendo.</p>
+          <p>Cresci em Goiânia, no cerrado, onde os saguis moram nas árvores da cidade. Hoje estou na Georgia Tech, e quase todo o meu tempo vai pra álgebra linear: dou aula nas sessões PLUS e desenvolvo o <a href={l(lang, '/troop/panchi')}>panchi</a>, uma biblioteca em Python que mostra o que a álgebra linear está fazendo de verdade.</p>
           <p>Gosto de criar software que poupa o tempo das pessoas com coisas que elas não curtem fazer. Atualmente, procuro uma vaga de estágio pro verão de 2027 em que eu possa continuar fazendo isso.</p>
         </>
       )}
@@ -87,7 +87,7 @@ const profile = {
         {lang === 'en' ? (
           <><li>Growing panchi</li><li>Teaching linear algebra in PLUS sessions</li><li>Learning the guitar (poorly)</li></>
         ) : (
-          <><li>Fazendo o panchi crescer</li><li>Ensinando álgebra linear nas sessões PLUS</li><li>Aprendendo a tocar violão (mal)</li></>
+          <><li>Fazendo o panchi crescer</li><li>Dando aula de álgebra linear nas sessões PLUS</li><li>Aprendendo violão (mal)</li></>
         )}
       </ul>
 
