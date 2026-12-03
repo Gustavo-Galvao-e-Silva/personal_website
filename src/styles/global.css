@@ -89,6 +89,11 @@
   box-sizing: border-box;
 }
 
+/* `hidden` always hides, even on elements a component gives a display */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
