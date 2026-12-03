@@ -9,8 +9,14 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const projects = await getProjects(lang);
 const notes = await getNotes(lang);
-// Empty plates pad the troop strip out to three
-const unsighted = Math.max(0, 3 - projects.length);
+// The home page previews the troop: the first three by `order`, padded out
+// to three with empty plates. The Troop page has the rest and the field data.
+const FEATURED = 3;
+const featured = projects.slice(0, FEATURED);
+const unsighted = Math.max(0, FEATURED - projects.length);
+const troopLink = projects.length > FEATURED
+  ? t(lang, 'home.troopCount').replace('{n}', String(projects.length))
+  : t(lang, 'home.troopAll');
 
 const recent = [
   ...projects.map((p) => ({ type: t(lang, 'type.project'), title: p.data.name, href: l(lang, `/troop/${slugOf(p)}`), date: p.data.date, line: p.data.summary })),
@@ -58,19 +64,25 @@ const recent = [
   </section>
 
   <section class="page block">
-    <h2 class="label rule-head">{t(lang, 'home.troop')}</h2>
+    <div class="troop-head">
+      <h2 class="label rule-head">{t(lang, 'home.troop')}</h2>
+      <a class="more" href={l(lang, '/troop')}>{troopLink}</a>
+    </div>
     <ul class="strip">
-      {projects.map((p) => (
+      {featured.map((p, i) => (
         <li>
-          <a href={l(lang, `/troop/${slugOf(p)}`)} aria-label={p.data.name}>
+          <a href={l(lang, `/troop/${slugOf(p)}`)}>
             <Plate animal={p.data.illustration ?? 'unknown'} image={p.data.icon} imageDark={p.data.iconDark} caption={false} />
+            <span class="fig">Fig. {i + 2}</span>
             <span class="name">{p.data.name}</span>
+            <i class="latin">{p.data.binomial}</i>
           </a>
         </li>
       ))}
       {Array.from({ length: unsighted }, () => (
-        <li class="unsighted">
+        <li class="unsighted" aria-hidden="true">
           <Plate animal="unknown" caption={false} />
+          <span class="fig">Fig. ?</span>
           <span class="name">{t(lang, 'troop.unsighted')}</span>
         </li>
       ))}
@@ -130,45 +142,66 @@ const recent = [
   .log a:hover { color: var(--terra); }
   .log .line { grid-column: 3; color: var(--muted); font-size: 0.95rem; }
 
-  .strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .strip li { text-align: center; }
-  .strip a { display: block; text-decoration: none; color: var(--tinta); }
-  /* Every tile is the same square, whatever the shape of the logo or drawing inside */
-  .strip :global(.plate) {
-    aspect-ratio: 1;
-    container-type: size;
-    display: grid;
-    place-items: center;
-    padding: 0.9rem;
-    border: 1px solid var(--capim);
-    background: var(--papel);
-    transition: transform 0.25s ease, border-color 0.25s ease;
-  }
-  .strip :global(.plate-art) { width: 100%; }
-  /* Tall drawings shrink to fit the square instead of stretching the tile */
-  .strip :global(.plate-art svg) { max-height: 100cqh; }
-  .strip a:hover :global(.plate),
-  .strip a:focus-visible :global(.plate) { transform: translateY(-3px) rotate(-1deg); border-color: var(--muted); }
-  .name {
-    display: block;
-    margin-top: 0.5rem;
+  /* The troop: a row of specimen plates across the full width, captioned like the Troop page */
+  .troop-head { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.25rem; }
+  .troop-head .rule-head { flex: 1; margin: 0; }
+  .more {
     font-family: var(--mono);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .more::after { content: ' →'; }
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .strip a { display: block; text-decoration: none; color: var(--tinta); }
+  /* Every tile is the same shape, whatever the shape of the logo or drawing inside */
+  .strip :global(.plate) {
+    aspect-ratio: 4 / 3;
+    container-type: size;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    border: 1px solid var(--capim);
+    background: var(--papel);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .strip :global(.plate-art) { width: min(100%, 12rem); }
+  /* Tall drawings shrink to fit the tile instead of stretching it */
+  .strip :global(.plate-art svg) { max-height: 100cqh; }
+  .strip a:hover :global(.plate),
+  .strip a:focus-visible :global(.plate) { transform: translateY(-3px) rotate(-1deg); border-color: var(--muted); }
+  .unsighted :global(.plate) { border-style: dashed; }
+  .unsighted :global(.plate-art) { opacity: 0.8; }
+
+  .fig {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--muted);
+    margin-top: 0.8rem;
+  }
+  .name {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--display);
+    font-size: 1.35rem;
+    line-height: 1.2;
     transition: color 0.2s ease;
   }
-  .strip a .name { color: var(--tinta); }
+  .unsighted .name { font-size: 1.1rem; color: var(--muted); }
   .strip a:hover .name,
   .strip a:focus-visible .name { color: var(--terra); }
+  .latin { display: block; color: var(--muted); }
 
   @media (max-width: 760px) {
     .who, .opening :global(.hero-plate) { grid-column: 1 / -1; }
