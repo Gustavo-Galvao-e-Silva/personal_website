@@ -9,6 +9,8 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const projects = await getProjects(lang);
 const notes = await getNotes(lang);
+// Empty plates pad the troop strip out to three
+const unsighted = Math.max(0, 3 - projects.length);
 
 const recent = [
   ...projects.map((p) => ({ type: t(lang, 'type.project'), title: p.data.name, href: l(lang, `/troop/${slugOf(p)}`), date: p.data.date, line: p.data.summary })),
@@ -66,7 +68,7 @@ const recent = [
           </a>
         </li>
       ))}
-      {[1, 2].map(() => (
+      {Array.from({ length: unsighted }, () => (
         <li class="unsighted">
           <Plate animal="unknown" caption={false} />
           <span class="name">{t(lang, 'troop.unsighted')}</span>
