@@ -10,18 +10,23 @@ const body = 'M116 254 C 98 222, 104 176, 128 158 L 172 158 C 196 176, 202 222, 
 const tail = 'M178 252 C 194 278, 198 306, 190 336';
 const armL = 'M128 168 C 110 186, 104 208, 114 210 C 124 210, 130 180, 134 152';
 const armR = 'M169 166 C 182 194, 186 224, 178 252';
-const branch = 'M-6 259 C 50 254, 110 251, 170 251 C 220 251, 262 246, 306 238 L 306 246 C 264 254, 222 261, 170 262 C 110 263, 50 270, -6 280 Z';
+// Its own bough: thick on the left, tapering and dipping to the right, the reverse of the tamarin's
+const branch = 'M-6 236 C 40 244, 100 251, 150 252 C 210 253, 260 258, 306 262 L 306 271 C 260 268, 210 264, 150 263 C 100 263, 40 262, -6 258 Z';
 ---
 <svg viewBox="0 0 300 340" class="art critter langur">
   <!-- Idle animations (classes c-*) live in Plate.astro and only run without prefers-reduced-motion. -->
   <g class="ink">
     <g class="c-tail"><path d={tail} class="tube-out" /><path d={tail} class="tube-in" /></g>
     <path d={branch} class="paper" />
-    <path d="M22 262 c 8 -1, 14 -1, 22 -2 M88 258 c 10 -1, 18 -1, 26 -1 M214 255 c 8 0, 12 -1, 18 -2 M262 249 l9 -1.4" />
-    <ellipse cx="62" cy="262.5" rx="6" ry="2.6" />
+    <path d="M8 248 c 8 1.5, 14 2.5, 22 3.5 M56 253 c 10 1, 18 1.5, 26 2 M200 259 c 10 .5, 16 1, 24 1.8 M282 265 l9 .8" />
+    <ellipse cx="104" cy="257.5" rx="6" ry="2.6" />
+    <!-- a sawn-off stub on the right -->
+    <path d="M252 258 C 257 250, 262 244, 268 238 L 276 244 C 270 249, 266 254, 265 259 Z" class="paper" />
+    <ellipse cx="272" cy="241" rx="4.8" ry="2.2" transform="rotate(38 272 241)" />
+    <!-- a leafy sprig, as befits a leaf monkey -->
     <g class="c-twig">
-      <path d="M232 251 C 246 234, 262 228, 290 222" />
-      <path d="M250 238 c 6 -14, 18 -18, 26 -14 c -4 10, -16 16, -26 14 Z M268 228 c 0 -14, 8 -22, 16 -22 c 0 10, -6 18, -16 22 Z" class="leaf" />
+      <path d="M40 243 C 34 228, 26 212, 14 194" />
+      <path d="M34 228 c 6 -12, 18 -16, 26 -12 c -4 10, -16 14, -26 12 Z M24 210 c -6 -12, -18 -16, -26 -12 c 4 10, 16 14, 26 12 Z M14 194 c -2 -10, 3 -18, 11 -20 c 1 9, -3 16, -11 20 Z" class="leaf" />
     </g>
     <path d={body} class="paper" />
     <path d="M126 204 l6 8 M170 200 l-5 9 M140 230 l4 7 M162 232 l-3 7 M156 186 l1 8" />
@@ -49,8 +54,8 @@ const branch = 'M-6 259 C 50 254, 110 251, 170 251 C 220 251, 262 246, 306 238 L
     <path d="M134 150 C 116 156, 96 148, 88 126 C 110 118, 128 132, 134 150 Z" class="leaf" />
     <path d="M134 150 C 120 142, 104 134, 92 128" />
     <ellipse cx="134" cy="151" rx="6" ry="5" class="paper" />
-    <path d="M249 240 c 2 -5, 7 -6, 10 -4 c -2 5, -7 7, -10 4 Z" class="leaf c-fall c-fall-1" />
-    <path d="M270 226 c 2 -5, 7 -6, 10 -4 c -2 5, -7 7, -10 4 Z" class="leaf c-fall c-fall-2" />
+    <path d="M40 222 c 2 -5, 7 -6, 10 -4 c -2 5, -7 7, -10 4 Z" class="leaf c-fall c-fall-1" />
+    <path d="M12 204 c -2 -5, -7 -6, -10 -4 c 2 5, 7 7, 10 4 Z" class="leaf c-fall c-fall-2" />
   </g>
   <g class="wash">
     <g class="c-tail"><path d={tail} class="wash-tube" /></g>

@@ -81,6 +81,8 @@ const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, langur: Langur, unkn
   .art .ink .dots { stroke-width: 2.6; }
   .art .ink .tuft { fill: var(--tinta); }
   .art .ink .leaf { fill: color-mix(in srgb, var(--mata) 30%, var(--papel)); }
+  .art .ink .gouge { fill: color-mix(in srgb, var(--tinta) 45%, var(--papel)); stroke-width: 1; }
+  .art .ink .sap { fill: color-mix(in srgb, var(--ouro) 70%, var(--papel)); stroke-width: 1; }
   /* Limbs and tails: a thick ink stroke with a thinner paper stroke on top = a 1.5px outlined tube */
   .art .ink .tube-out { stroke-width: 12; }
   .art .ink .tube-in { stroke: var(--papel); stroke-width: 9; }
@@ -148,7 +150,7 @@ const Art = { tamarin: Tamarin, sagui: Sagui, chimp: Chimp, langur: Langur, unkn
     .tamarin .c-twig { transform-origin: 246px 249px; animation: c-flutter 3.8s ease-in-out infinite; }
     .tamarin .c-fall { transform-box: fill-box; transform-origin: center; animation: c-fall 16s ease-in infinite; }
     .tamarin .c-fall-2 { animation-delay: -8s; animation-duration: 19s; }
-    .langur .c-twig { transform-origin: 232px 251px; animation: c-flutter 4.2s ease-in-out infinite; }
+    .langur .c-twig { transform-origin: 40px 243px; animation: c-flutter 4.2s ease-in-out infinite; }
     .langur .c-fall { transform-box: fill-box; transform-origin: center; animation: c-fall 18s ease-in infinite; animation-delay: -4s; }
     .langur .c-fall-2 { animation-delay: -13s; animation-duration: 21s; }
 

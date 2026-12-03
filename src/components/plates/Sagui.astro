@@ -42,7 +42,14 @@ const tufts = pencil(72, 98, -1) + pencil(124, 98, 1);
   <g class="ink">
     <g class="c-tail"><path d={tail} class="tube-out" /><path d={tail} class="tube-in" /><path d={tail} class="tube-rings" /></g>
     <path d={branch} class="paper" />
-    <path d="M40 171 l12 -.6 M150 170 l14 -.5 M250 165 l10 -.6" />
+    <path d="M150 170 l14 -.5 M250 165 l10 -.6" />
+    <!-- a small twig hanging under the branch -->
+    <path d="M98 178 C 102 188, 100 197, 93 205 M100 190 l7 3" />
+    <path d="M93 205 c -6 4, -8 12, -4 18 c 5 -3, 7 -11, 4 -18 Z M107 193 c 6 0, 11 5, 12 11 c -6 0, -11 -4, -12 -11 Z" class="leaf" />
+    <!-- gum holes: marmosets gnaw the bark and lick up the sap -->
+    <ellipse cx="34" cy="176.5" rx="4" ry="2.2" class="gouge" />
+    <ellipse cx="52" cy="175" rx="4.6" ry="2.4" class="gouge" />
+    <path d="M50.5 176.5 C 49.5 181, 49.5 186, 52 189.5 C 54.5 186, 54.5 181, 53.5 176.5 Z" class="sap" />
     <path d={body} class="paper" />
     <path d="M150 132 l4 8 M172 128 l3 9 M136 142 l5 7" />
     <path d="M196 166 C 190 146, 206 134, 222 146" />
