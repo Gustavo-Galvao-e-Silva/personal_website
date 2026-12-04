@@ -6,7 +6,6 @@ animal: dusky leaf monkey
 summary: A wearable that notices when you're getting stressed and answers with calming vibrations and an AI-guided check-in.
 status: shipped
 habitat: [Python, scikit-learn, LangChain, Flask, Next.js]
-firstCommit: 2026-02-20
 date: 2026-02-22
 links:
   - { label: GitHub, href: "https://github.com/Gustavo-Galvao-e-Silva/Alleaf" }
@@ -31,9 +30,9 @@ A heart rate jump means something different for each person, so comparing you ag
 
 ## Where it is now
 
-|            |                                              |
-| ---------- | -------------------------------------------- |
-| Built at   | Hackalytics 2026, in one weekend             |
-| Result     | First place overall                          |
-| Team       | 4 people: frontend, backend, hardware and ML |
-| My part    | The stress-detection model                   |
+|          |                                              |
+| -------- | -------------------------------------------- |
+| Built at | Hackalytics 2026, in one weekend             |
+| Result   | First place overall                          |
+| Team     | 4 people: frontend, backend, hardware and ML |
+| My part  | The stress-detection model                   |

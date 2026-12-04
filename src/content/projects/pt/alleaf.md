@@ -6,7 +6,6 @@ animal: langur-escuro
 summary: Um wearable que percebe quando você está ficando estressado e responde com vibrações calmantes e uma conversa guiada por IA.
 status: shipped
 habitat: [Python, scikit-learn, LangChain, Flask, Next.js]
-firstCommit: 2026-02-20
 date: 2026-02-22
 links:
   - { label: GitHub, href: "https://github.com/Gustavo-Galvao-e-Silva/Alleaf" }
@@ -31,9 +30,9 @@ O mesmo salto nos batimentos quer dizer coisas diferentes pra cada pessoa, entã
 
 ## Onde está agora
 
-|               |                                                  |
-| ------------- | ------------------------------------------------ |
-| Feito em      | Um fim de semana, no Hackalytics 2026            |
-| Resultado     | Primeiro lugar geral                             |
-| Equipe        | 4 pessoas: frontend, backend, hardware e ML      |
-| Minha parte   | O modelo de detecção de estresse                 |
+|             |                                             |
+| ----------- | ------------------------------------------- |
+| Feito em    | Um fim de semana, no Hackalytics 2026       |
+| Resultado   | Primeiro lugar geral                        |
+| Equipe      | 4 pessoas: frontend, backend, hardware e ML |
+| Minha parte | O modelo de detecção de estresse            |
