@@ -10,6 +10,7 @@ firstCommit: 2026-02-20
 date: 2026-02-22
 links:
   - { label: GitHub, href: "https://github.com/Gustavo-Galvao-e-Silva/Alleaf" }
+  - { label: Devpost, href: "https://devpost.com/software/alleaf" }
 order: 2
 ---
 
