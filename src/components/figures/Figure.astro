@@ -75,13 +75,27 @@ const src = (season: string, ext: string) => asset(`${video}-${season}${ext}`);
   const videos = [...document.querySelectorAll<HTMLVideoElement>('.figure video')];
   const ext = videos[0]?.canPlayType('video/webm; codecs="vp9"') ? '.webm' : '.mp4';
 
+  // Switching language loads the other page, so each video's place is handed over
+  // in sessionStorage and picked up there.
+  const RESUME = 'figure-resume';
+  type Place = { t: number; paused: boolean };
+  const key = (v: HTMLVideoElement) => v.dataset.seca!;
+  let resume: Record<string, Place> = {};
+  try {
+    resume = JSON.parse(sessionStorage.getItem(RESUME) ?? '{}');
+    sessionStorage.removeItem(RESUME);
+  } catch {}
+
   function load(v: HTMLVideoElement) {
     const base = v.dataset[season()]!;
     if (v.dataset.current === base) return;
     const playing = !v.paused;
+    // A season switch keeps the time of the video being replaced.
+    const at = v.dataset.current ? v.currentTime : (resume[key(v)]?.t ?? 0);
     v.dataset.current = base;
     v.poster = `${base}-poster.jpg`;
     v.src = base + ext;
+    if (at > 0) v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
     if (playing) v.play().catch(() => {});
   }
 
@@ -95,6 +109,7 @@ const src = (season: string, ext: string) => asset(`${video}-${season}${ext}`);
 
   for (const v of videos) {
     load(v);
+    if (resume[key(v)]?.paused) v.dataset.userPaused = 'true';
     if (still.matches) continue;
     v.controls = false;
     v.addEventListener('click', () => {
@@ -107,4 +122,10 @@ const src = (season: string, ext: string) => asset(`${video}-${season}${ext}`);
   const reload = () => videos.forEach(load);
   new MutationObserver(reload).observe(root, { attributes: true, attributeFilter: ['data-season'] });
   dark.addEventListener('change', reload);
+
+  document.querySelector('a.lang')?.addEventListener('click', () => {
+    const places = Object.fromEntries(videos.map((v): [string, Place] =>
+      [key(v), { t: v.currentTime, paused: v.dataset.userPaused === 'true' }]));
+    try { sessionStorage.setItem(RESUME, JSON.stringify(places)); } catch {}
+  });
 </script>
