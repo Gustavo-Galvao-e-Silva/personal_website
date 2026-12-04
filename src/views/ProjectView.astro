@@ -61,7 +61,7 @@ const related = (await getNotes(lang)).filter((n) => n.data.project === slug);
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: 2.5rem;
-    align-items: center;
+    align-items: end;
     padding-top: 3rem;
   }
   .head :global(.plate) { padding: 1.25rem; border: 1px solid var(--capim); }
