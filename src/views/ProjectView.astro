@@ -22,7 +22,7 @@ const related = (await getNotes(lang)).filter((n) => n.data.project === slug);
       <Plate animal={d.illustration ?? 'unknown'} image={d.logo ?? d.icon} imageDark={d.logo ? d.logoDark : d.iconDark} fig={fig} latin={d.binomial} common={d.animal}
         label={d.logo || d.icon ? (lang === 'pt' ? `Logo do ${d.name}` : `${d.name} logo`) : (lang === 'pt' ? `Ilustração: ${d.animal}` : `Illustration: ${d.animal}`)} />
       <div>
-        <p class="label"><a href={l(lang, '/troop')}>{t(lang, 'troop.title')}</a> / {lang === 'pt' ? 'Espécime' : 'Specimen'}</p>
+        <p class="label"><a href={l(lang, '/troop')}>{t(lang, 'troop.title')}</a> / {d.name}</p>
         <h1 data-pagefind-meta="title">{d.name}</h1>
         <p class="binomial"><i>{d.binomial}</i></p>
         <p class="lede">{d.summary}</p>
