@@ -18,9 +18,31 @@ links:
 order: 1
 ---
 
+import Figure from '../../../components/figures/Figure.astro';
+import Output from '../../../components/figures/Output.astro';
+import svdSeca from '../../../assets/panchi/samples/svd-seca.png';
+import svdChuva from '../../../assets/panchi/samples/svd-chuva.png';
+import fibonacciEigen from '../../../assets/panchi/samples/fibonacci-eigen.txt?raw';
+
 ## How it works
 
 panchi gives you `Matrix` and `Vector` types that behave the way they do on a whiteboard. Values can stay exact: symbolic numbers such as `QuadraticNumber` keep a square root a square root, instead of collapsing it into a long decimal.
+
+The eigenvalues of the Fibonacci matrix, for example, come out as the golden ratio, written with √5, and they stay exact through any arithmetic you do with them afterwards:
+
+```python
+import panchi as pan
+
+F = pan.Matrix([[1, 1], [1, 0]])
+result = pan.eigen(F)
+print(result)
+
+phi = result.eigenvalues[-1]
+print(phi**2)
+print(phi**2 == phi + 1)
+```
+
+<Output text={fibonacciEigen} />
 
 The visualization module draws what a matrix does to the plane. I use it to make the animations for the MATH 1554 PLUS sessions I lead at Georgia Tech:
 
@@ -34,7 +56,24 @@ Animator2D(backend="manim", quality="high").animate_transform(
 )
 ```
 
-That matrix has rank 1, so the animation shows the whole plane collapsing onto a single line.
+That matrix has rank 1, so the animation shows the whole plane collapsing onto a single line:
+
+<Figure video="troop/panchi/collapse" alt="A grid with two basis vectors. As the matrix acts on it, the whole grid folds onto one diagonal line through the origin, and both vectors end up on that line.">
+  The two basis vectors land on the same line, so nothing is left to span the plane.
+</Figure>
+
+It also does singular value decomposition. Here it rebuilds panchi's own icon, stored as a 101 × 120 grid of grey values, from only its first *k* singular values:
+
+```python
+from panchi.visualizations import plot_compression
+
+result = pan.svd(pan.Matrix(pixels))
+plot_compression(result, [1, 5, 15, 40])
+```
+
+<Figure image={svdSeca} imageDark={svdChuva} alt="The panchi monkey icon next to four low-rank versions of it. At rank 1 and 5 it is a blur of horizontal and vertical bands; at rank 15 the monkey is clearly there; at rank 40 it is close to the original. Below, a chart of the error falling and the captured energy rising as the rank grows.">
+  By rank 15 the monkey is back. At rank 40 the error is 1.7%, from less than half the singular values.
+</Figure>
 
 Install it with `pip install "panchi[manim]"`, or plain `pip install panchi` without the Manim animation backend.
 

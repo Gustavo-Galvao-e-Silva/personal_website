@@ -18,9 +18,31 @@ links:
 order: 1
 ---
 
+import Figure from '../../../components/figures/Figure.astro';
+import Output from '../../../components/figures/Output.astro';
+import svdSeca from '../../../assets/panchi/samples/svd-seca.png';
+import svdChuva from '../../../assets/panchi/samples/svd-chuva.png';
+import fibonacciEigen from '../../../assets/panchi/samples/fibonacci-eigen.txt?raw';
+
 ## Como funciona
 
 O panchi traz os tipos `Matrix` e `Vector`, que funcionam do jeito que você vê no quadro. As contas podem continuar exatas: números simbólicos como `QuadraticNumber` deixam uma raiz quadrada como raiz quadrada, em vez de virar um decimal enorme.
+
+Os autovalores da matriz de Fibonacci, por exemplo, saem como a razão áurea, escrita com √5, e continuam exatos em qualquer conta que você fizer com eles depois:
+
+```python
+import panchi as pan
+
+F = pan.Matrix([[1, 1], [1, 0]])
+result = pan.eigen(F)
+print(result)
+
+phi = result.eigenvalues[-1]
+print(phi**2)
+print(phi**2 == phi + 1)
+```
+
+<Output text={fibonacciEigen} />
 
 O módulo de visualização mostra o que uma matriz faz com o plano. É com ele que eu faço as animações das sessões PLUS de MATH 1554 que dou na Georgia Tech:
 
@@ -34,7 +56,24 @@ Animator2D(backend="manim", quality="high").animate_transform(
 )
 ```
 
-Essa matriz tem posto 1, então a animação mostra o plano inteiro achatando numa única reta.
+Essa matriz tem posto 1, então a animação mostra o plano inteiro achatando numa única reta:
+
+<Figure video="troop/panchi/collapse" alt="Uma grade com dois vetores da base. Quando a matriz age sobre ela, a grade inteira se dobra numa única reta diagonal que passa pela origem, e os dois vetores terminam sobre essa reta.">
+  Os dois vetores da base caem na mesma reta, então não sobra nada pra gerar o plano.
+</Figure>
+
+Ele também faz decomposição em valores singulares. Aqui ele reconstrói o próprio ícone do panchi, guardado como uma grade de 101 × 120 tons de cinza, usando só os *k* primeiros valores singulares:
+
+```python
+from panchi.visualizations import plot_compression
+
+result = pan.svd(pan.Matrix(pixels))
+plot_compression(result, [1, 5, 15, 40])
+```
+
+<Figure image={svdSeca} imageDark={svdChuva} alt="O ícone do macaco do panchi ao lado de quatro versões de posto baixo. Nos postos 1 e 5 é um borrão de faixas horizontais e verticais; no posto 15 o macaco já aparece claramente; no posto 40 está quase igual ao original. Embaixo, um gráfico do erro caindo e da energia capturada subindo conforme o posto aumenta.">
+  No posto 15 o macaco já voltou. No posto 40 o erro é de 1,7%, com menos da metade dos valores singulares.
+</Figure>
 
 Pra instalar: `pip install "panchi[manim]"`, ou só `pip install panchi` se você não precisa das animações do Manim.
 

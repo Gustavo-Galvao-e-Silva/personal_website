@@ -1,0 +1,110 @@
+---
+// A figure in a project page: a looping video or a still image, with a version
+// for each season. The caption goes in the slot.
+//
+//   <Figure video="troop/panchi/collapse" alt="…">caption</Figure>
+//     → public/troop/panchi/collapse-{seca,chuva}.{webm,mp4} and -poster.jpg
+//   <Figure image={seca} imageDark={chuva} alt="…">caption</Figure>
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { asset } from '../../i18n';
+
+interface Props {
+  alt: string;
+  /** Path under public/, without the -seca/-chuva suffix or extension. */
+  video?: string;
+  image?: ImageMetadata;
+  /** The Chuva (dark) version of the image. */
+  imageDark?: ImageMetadata;
+}
+const { alt, video, image, imageDark } = Astro.props;
+const src = (season: string, ext: string) => asset(`${video}-${season}${ext}`);
+---
+<figure class="figure">
+  {video && (
+    <div class="frame">
+      <video
+        muted loop playsinline controls preload="none"
+        aria-label={alt}
+        poster={src('seca', '-poster.jpg')}
+        data-seca={src('seca', '')}
+        data-chuva={src('chuva', '')}
+      >
+        <source src={src('seca', '.webm')} type="video/webm" />
+        <source src={src('seca', '.mp4')} type="video/mp4" />
+      </video>
+    </div>
+  )}
+  {image && (
+    <div class="frame">
+      <Image class:list={[imageDark && 'season-seca']} src={image} alt={alt} widths={[640, 1300]} sizes="(max-width: 760px) 100vw, 65ch" />
+      {imageDark && <Image class="season-chuva" src={imageDark} alt={alt} widths={[640, 1300]} sizes="(max-width: 760px) 100vw, 65ch" />}
+    </div>
+  )}
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>
+
+<style>
+  .figure { margin-inline: 0; }
+  .frame { border: 1px solid var(--capim); line-height: 0; }
+  .frame video, .frame :global(img) { display: block; width: 100%; height: auto; }
+  .frame video { aspect-ratio: 16 / 9; cursor: pointer; }
+  figcaption {
+    margin-top: 0.6rem;
+    font-family: var(--display);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .frame :global(.season-chuva) { display: none; }
+  :global(:root[data-season='chuva']) .frame :global(.season-seca) { display: none; }
+  :global(:root[data-season='chuva']) .frame :global(.season-chuva) { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-season='seca'])) .frame :global(.season-seca) { display: none; }
+    :global(:root:not([data-season='seca'])) .frame :global(.season-chuva) { display: block; }
+  }
+</style>
+
+<script>
+  // Videos follow the season, loop while on screen, and pause or play on click.
+  // With reduced motion they keep their native controls and never start on their own.
+  const root = document.documentElement;
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const season = () => root.dataset.season ?? (dark.matches ? 'chuva' : 'seca');
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('.figure video')];
+  const ext = videos[0]?.canPlayType('video/webm; codecs="vp9"') ? '.webm' : '.mp4';
+
+  function load(v: HTMLVideoElement) {
+    const base = v.dataset[season()]!;
+    if (v.dataset.current === base) return;
+    const playing = !v.paused;
+    v.dataset.current = base;
+    v.poster = `${base}-poster.jpg`;
+    v.src = base + ext;
+    if (playing) v.play().catch(() => {});
+  }
+
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting && !still.matches && v.dataset.userPaused !== 'true') v.play().catch(() => {});
+      else if (!e.isIntersecting) v.pause();
+    }
+  }, { threshold: 0.4 });
+
+  for (const v of videos) {
+    load(v);
+    if (still.matches) continue;
+    v.controls = false;
+    v.addEventListener('click', () => {
+      if (v.paused) { v.dataset.userPaused = 'false'; v.play().catch(() => {}); }
+      else { v.dataset.userPaused = 'true'; v.pause(); }
+    });
+    seen.observe(v);
+  }
+
+  const reload = () => videos.forEach(load);
+  new MutationObserver(reload).observe(root, { attributes: true, attributeFilter: ['data-season'] });
+  dark.addEventListener('change', reload);
+</script>

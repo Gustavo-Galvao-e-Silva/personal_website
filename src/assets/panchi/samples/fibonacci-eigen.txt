@@ -1,0 +1,11 @@
+Eigenvalues of 2×2 matrix
+det(A - λI) = λ² - λ - 1 = (λ - (1 - √5)/2)(λ - (1 + √5)/2)
+
+λ = (1 - √5)/2  (algebraic multiplicity 1, geometric multiplicity 1)
+  v = [1 - √5, 2]
+λ = (1 + √5)/2  (algebraic multiplicity 1, geometric multiplicity 1)
+  v = [1 + √5, 2]
+
+Diagonalizable: yes
+(3 + √5)/2
+True

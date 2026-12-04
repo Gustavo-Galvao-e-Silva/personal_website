@@ -1,0 +1,46 @@
+---
+// What a code sample printed. Put it right after the code block; it attaches to it.
+//   <Output text={printed} />   (import the text with `?raw`)
+interface Props { text: string }
+const { text } = Astro.props;
+const label = Astro.currentLocale === 'pt' ? 'Saída' : 'Output';
+---
+<div class="output">
+  <p class="label">{label}</p>
+  <pre>{text.trimEnd()}</pre>
+</div>
+
+<style>
+  .output {
+    border: 1px solid var(--capim);
+    border-radius: 4px;
+    padding: 0.7rem 1.2rem 1rem;
+  }
+  /* Joined to the code block above it */
+  :global(.prose pre:has(+ .output)) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  :global(.prose pre) + .output {
+    margin-top: 0;
+    border-top: 1px dashed var(--capim);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .label {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .output pre {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    border: 0;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: var(--tinta);
+    white-space: pre;
+    overflow-x: auto;
+  }
+</style>

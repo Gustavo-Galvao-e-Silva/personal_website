@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 
 // Entries live in en/ and pt/ folders; the id is "<lang>/<slug>".
 const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/[^_]*.md' }),
+  loader: glob({ base: './src/content/projects', pattern: '**/[^_]*.{md,mdx}' }),
   schema: ({ image }) => z.object({
     name: z.string(),
     binomial: z.string(), // playful, invented Latin name

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
 import { rehypeSidenotes } from './src/plugins/rehype-sidenotes.mjs';
 import { rehypeExternalLinks } from './src/plugins/rehype-external-links.mjs';
 
@@ -18,6 +19,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
+    mdx(),
     sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-BR' } } }),
   ],
   markdown: {
