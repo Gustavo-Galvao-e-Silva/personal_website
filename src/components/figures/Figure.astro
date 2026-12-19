@@ -5,6 +5,7 @@
 //   <Figure video="troop/panchi/collapse" alt="…">caption</Figure>
 //     → public/troop/panchi/collapse-{seca,chuva}.{webm,mp4} and -poster.jpg
 //   <Figure image={seca} imageDark={chuva} alt="…">caption</Figure>
+//   <Figure image={photo} scale={2/3} alt="…">caption</Figure>  → narrower, centred, same proportions
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { asset } from '../../i18n';
@@ -16,11 +17,15 @@ interface Props {
   image?: ImageMetadata;
   /** The Chuva (dark) version of the image. */
   imageDark?: ImageMetadata;
+  /** Fraction of the column width to fill on wide screens (default 1). */
+  scale?: number;
 }
-const { alt, video, image, imageDark } = Astro.props;
+const { alt, video, image, imageDark, scale = 1 } = Astro.props;
+const style = scale < 1 ? `--scale: ${scale * 100}%` : undefined;
+const sizes = `(max-width: 760px) 100vw, calc(65ch * ${scale})`;
 const src = (season: string, ext: string) => asset(`${video}-${season}${ext}`);
 ---
-<figure class="figure">
+<figure class="figure" style={style}>
   {video && (
     <div class="frame">
       <video
@@ -37,8 +42,8 @@ const src = (season: string, ext: string) => asset(`${video}-${season}${ext}`);
   )}
   {image && (
     <div class="frame">
-      <Image class:list={[imageDark && 'season-seca']} src={image} alt={alt} widths={[640, 1300]} sizes="(max-width: 760px) 100vw, 65ch" />
-      {imageDark && <Image class="season-chuva" src={imageDark} alt={alt} widths={[640, 1300]} sizes="(max-width: 760px) 100vw, 65ch" />}
+      <Image class:list={[imageDark && 'season-seca']} src={image} alt={alt} widths={[640, 1300]} sizes={sizes} />
+      {imageDark && <Image class="season-chuva" src={imageDark} alt={alt} widths={[640, 1300]} sizes={sizes} />}
     </div>
   )}
   {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
@@ -46,6 +51,9 @@ const src = (season: string, ext: string) => asset(`${video}-${season}${ext}`);
 
 <style>
   .figure { margin-inline: 0; }
+  @media (min-width: 761px) {
+    .figure[style] { width: var(--scale); margin-inline: auto; }
+  }
   .frame { border: 1px solid var(--capim); line-height: 0; }
   .frame video, .frame :global(img) { display: block; width: 100%; height: auto; }
   .frame video { aspect-ratio: 16 / 9; cursor: pointer; }
