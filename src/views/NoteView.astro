@@ -68,7 +68,7 @@ const project = d.project ? (await getProjects(lang)).find((p) => slugOf(p) === 
   // Phones: tap a footnote number to open its note in place.
   document.querySelectorAll<HTMLAnchorElement>('.note [data-footnote-ref]').forEach((a) => {
     a.addEventListener('click', (e) => {
-      if (innerWidth >= 1100) return;
+      if (innerWidth >= 1400) return;
       const side = a.closest('sup')?.nextElementSibling;
       if (!side?.classList.contains('sidenote')) return;
       e.preventDefault();
@@ -78,8 +78,12 @@ const project = d.project ? (await getProjects(lang)).find((p) => slugOf(p) === 
 </script>
 
 <style>
-  .note { max-width: calc(var(--max) + var(--gutter) * 2); }
-  .head, .body, .after { max-width: var(--read); }
+  /* Zen-mode reading: one centred column, in a larger type than the rest of the site. */
+  .note {
+    max-width: calc(var(--max) + var(--gutter) * 2);
+    font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem); /* 19–22px */
+  }
+  .head, .body, .after { max-width: var(--read); margin-inline: auto; }
   .head { padding-top: 3rem; margin-bottom: 2.5rem; }
   .head .label a { color: inherit; }
   .draft { color: var(--terra); }
