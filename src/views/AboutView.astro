@@ -22,10 +22,10 @@ const profile = {
   pt: {
     common: "Gus, Guga",
     scientific: "Gustavo Galvão e Silva",
-    range: "Nativo de Goiânia, Goiás. Hoje avistado em Atlanta, Geórgia",
+    range: "Natural de Goiânia, Goiás. Hoje pode ser avistado em Atlanta, nos EUA",
     habitat: "Campus da Georgia Tech, parques e ruas de Atlanta",
-    behaviour: "Cria coisas, lê deitado na cama, bate perna pela cidade",
-    status: "Procurando estágio pro verão de 2027",
+    behaviour: "Inventa coisas, lê deitado na cama, bate perna pela cidade",
+    status: "Procurando estágio de verão para 2027",
   },
 }[lang];
 ---
@@ -67,7 +67,7 @@ const profile = {
 
     <div class="prose text">
       <Plate class="margin-plate" animal="sagui" fig={2} latin="Callithrix penicillata"
-        common={lang === 'pt' ? 'sagui-de-tufos-pretos, o vizinho de Goiânia' : 'black-tufted marmoset, the Goiânia neighbour'}
+        common={lang === 'pt' ? 'sagui-de-tufos-pretos, vizinho de todo goianiense' : 'black-tufted marmoset, the Goiânia neighbour'}
         label={lang === 'pt' ? 'Ilustração de um sagui num galho' : 'Line drawing of a marmoset on a branch'} />
       <h2>{t(lang, 'about.bio')}</h2>
       {lang === 'en' ? (
@@ -77,17 +77,17 @@ const profile = {
         </>
       ) : (
         <>
-          <p>Cresci em Goiânia, no cerrado, onde os saguis moram nas árvores da cidade. Hoje estou na Georgia Tech, e quase todo o meu tempo vai pra álgebra linear: dou aula nas sessões PLUS e desenvolvo o <a href={l(lang, '/troop/panchi')}>panchi</a>, uma biblioteca em Python que mostra o que a álgebra linear está fazendo de verdade.</p>
-          <p>Gosto de criar software que poupa o tempo das pessoas com coisas que elas não curtem fazer. Atualmente, procuro uma vaga de estágio pro verão de 2027 em que eu possa continuar fazendo isso.</p>
+          <p>Cresci em Goiânia, no meio do cerrado, numa cidade onde é normal ver sagui pulando nas árvores. Hoje estudo na Georgia Tech, e a álgebra linear toma quase todo o meu tempo: dou monitoria nas sessões PLUS e desenvolvo o <a href={l(lang, '/troop/panchi')}>panchi</a>, uma biblioteca em Python que mostra o que de fato acontece por trás das contas.</p>
+          <p>Gosto de fazer software que tira das costas das pessoas aquelas tarefas chatas que ninguém quer fazer. Estou procurando um estágio de verão em 2027 onde eu possa continuar fazendo isso.</p>
         </>
       )}
 
       <h2>{t(lang, 'about.now')}</h2>
       <ul>
         {lang === 'en' ? (
-          <><li>Growing panchi</li><li>Teaching linear algebra in PLUS sessions</li><li>Learning the guitar (poorly)</li></>
+          <><li>Growing <a href={l(lang, '/troop/panchi')}>panchi</a></li><li>Teaching linear algebra in PLUS sessions</li><li>Learning the guitar (poorly)</li></>
         ) : (
-          <><li>Fazendo o panchi crescer</li><li>Dando aula de álgebra linear nas sessões PLUS</li><li>Aprendendo violão (mal)</li></>
+          <><li>Tocando o <a href={l(lang, '/troop/panchi')}>panchi</a> pra frente</li><li>Dando monitoria de álgebra linear nas sessões PLUS</li><li>Aprendendo violão (mal e porcamente)</li></>
         )}
       </ul>
 
