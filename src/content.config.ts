@@ -28,7 +28,7 @@ const projects = defineCollection({
 });
 
 const notes = defineCollection({
-  loader: glob({ base: './src/content/notes', pattern: '**/[^_]*.md' }),
+  loader: glob({ base: './src/content/notes', pattern: '**/[^_]*.{md,mdx}' }),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
