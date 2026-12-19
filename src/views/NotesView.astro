@@ -54,10 +54,12 @@ const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
 </script>
 
 <style>
+  /* Like a note: header, tags and list share one centred column. */
+  .head, .chips, .logbook, .page > .mono { max-width: 52rem; margin-inline: auto; }
   .head { padding-top: 3rem; margin-bottom: 2.5rem; }
   h1 { margin: 0.5rem 0 0; font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 400; }
   .lede { margin: 1rem 0 0; }
-  .logbook { list-style: none; margin: 0; padding: 0; max-width: 52rem; border-top: 2px solid var(--tinta); }
+  .logbook { list-style: none; margin: 0 auto; padding: 0; border-top: 2px solid var(--tinta); }
   .logbook li {
     display: grid;
     grid-template-columns: 7rem 1fr auto;
