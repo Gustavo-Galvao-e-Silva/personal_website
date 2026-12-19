@@ -3,6 +3,7 @@ title: My Circus, My Monkeys
 summary: Why monkeys, and what this website is actually for.
 date: 2026-12-02
 tags: [monkeys]
+translation: meu-circo-meus-macacos
 ---
 
 "What's all this monkey business?" you might be asking yourself. I'm not sure when my fascination with monkeys began, but my best theory goes back to when I was 3 or 4. My family took me to feed the marmosets and capuchins in a park in Goiânia (which looking back is a terrible idea both for the animals and myself). While handing one of them a banana, toddler me had the brilliant idea to play tug-of-war and not let go of the fruit. Chaos ensued with the monkey pulling back and my mom screaming at me.
